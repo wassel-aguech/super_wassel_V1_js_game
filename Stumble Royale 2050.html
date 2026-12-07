@@ -207,5 +207,9 @@ function update(dt){t+=dt;
 function loop(tt){const dt=Math.min((tt-last)/1000||0,.05);last=tt;if(st!='menu')update(dt);R.render(scene,cam);requestAnimationFrame(loop)}
 cam.position.set(0,6,14);cam.lookAt(0,1,-10);requestAnimationFrame(loop);
 </script>
+
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'racing'});</script>
 </body>
 </html>

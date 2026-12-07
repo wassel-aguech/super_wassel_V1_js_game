@@ -239,5 +239,9 @@ function select(k){stopAll();cur=G[k];Object.keys(G).forEach(q=>$('t_'+q).classN
 function play(){stopAll();$('menu').hidden=$('end').hidden=true;$('hw').hidden=true;hud(0);cur.start()}
 $('play').onclick=play;$('again').onclick=play;select('tank');
 </script>
+
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'platformer'});</script>
 </body>
 </html>

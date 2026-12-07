@@ -452,4 +452,8 @@ function loop(n){
 PRO.menu({title:'Gate Runner',msg:'Guide ta foule vers les bonnes portes : + et × la font grandir, − et ÷ la réduisent. Arrive au boss avec assez de coureurs pour le battre.',stats:[['Record',best]],btn:'Jouer',hint:'← → ou glisse le doigt · P pause',cb:startGame});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

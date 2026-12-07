@@ -477,4 +477,8 @@ P.x=innerWidth/2;P.y=innerHeight/2;
 PRO.menu({title:'Arena Shooter',msg:'Survis aux vagues d’ennemis. Ramasse les bonus, enchaîne les combos et affronte un boss toutes les 5 vagues.',stats:[['Record',best]],btn:'Jouer',hint:'WASD · souris · clic pour tirer · Espace dash · P pause\nMobile : glisse pour te déplacer, tir automatique',cb:start});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter', lookArea: true});</script>
+</body></html>

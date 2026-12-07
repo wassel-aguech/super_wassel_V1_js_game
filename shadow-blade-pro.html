@@ -813,4 +813,8 @@ score=0;stagePrep(0);st='menu';
 PRO.menu({title:'Shadow Blade',msg:'Traverse trois contrées hantées, tranche les gardes, pare les flèches et abats le gardien de chaque étape.',stats:[['Record',best]],btn:'Entrer dans l’ombre',hint:'Flèches ou Q/D : bouger · Espace ou ↑ : sauter (double saut)\nJ ou clic : sabre (combo ×3) · K : shuriken · L ou Maj : esquive\nP : pause',cb:function(){score=0;startStage(0)}});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter', lookArea: true});</script>
+</body></html>

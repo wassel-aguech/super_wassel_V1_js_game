@@ -1257,4 +1257,8 @@ buildRT();setupPlayer();populate();st='menu';applyTod(0,true);
 PRO.menu({title:'Aether Isle 2050',msg:'Une île suspendue dans le ciel, cinq cristaux scellés et un Titan de métal. Brise le sceau avant la nuit.',stats:[['Record',best||0]],btn:'Commencer l’aventure',hint:'ZQSD/WASD : bouger · Souris : caméra · Clic/J : attaque (combo ×3)\nMaj : phase dash · E : onde d’énergie · R (maintenir) : chrono\nEspace : saut · Attaque en l’air : plongeon · Attaque au bon moment : parade · P : pause',cb:startNew});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

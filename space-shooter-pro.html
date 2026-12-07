@@ -248,5 +248,9 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st=='play')setSt('pause')});
 requestAnimationFrame(loop);
 </script>
+
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter', lookArea: true});</script>
 </body>
 </html>

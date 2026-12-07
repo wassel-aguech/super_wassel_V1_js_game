@@ -147,4 +147,8 @@ let sx=0;$('c').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{pass
 $('c').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>25)mv(d>0?1:-1)},{passive:true});
 const nb=$('nit');['touchstart','mousedown'].forEach(v=>nb.addEventListener(v,e=>{e.preventDefault();key.n=true}));['touchend','mouseup','mouseleave'].forEach(v=>nb.addEventListener(v,()=>key.n=false));
 $('go').onclick=start;$('bst').textContent=best?'Meilleur score : '+best:'';hud();requestAnimationFrame(tick);
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'racing'});</script>
+</body></html>

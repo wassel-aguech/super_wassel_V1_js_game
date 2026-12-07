@@ -144,5 +144,9 @@ function loop(t){const dt=Math.min((t-last)/1000||0,.05);last=t;tm+=dt;
  R.render(scene,cam);requestAnimationFrame(loop)}
 cam.position.set(0,1.5,3.8);dots();requestAnimationFrame(loop);
 </script>
+
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'platformer'});</script>
 </body>
 </html>

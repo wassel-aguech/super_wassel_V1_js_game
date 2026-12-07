@@ -301,4 +301,8 @@ $('ammo').innerHTML=`${w.n} niv.${w.lvl}<br><b>${reloadT>0?'…':w.a}</b> / ${w.
 $('info').innerHTML=`Vague ${wave}<br>Points : ${P.pts}<br>Zombies restants : ${Z.length+toSpawn}`;
 ren.render(scene,cam)}
 menu();requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter', lookArea: true});</script>
+</body></html>

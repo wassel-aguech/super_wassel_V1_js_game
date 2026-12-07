@@ -168,5 +168,9 @@ function loop(t){let dt=Math.min((t-last)/1000||0,.05)*slow;last=t;tm+=dt;
  R.render(scene,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
+
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'racing'});</script>
 </body>
 </html>

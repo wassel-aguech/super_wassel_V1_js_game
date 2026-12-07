@@ -181,4 +181,8 @@ $('spd').onclick=()=>{speed=speed==1?2:speed==2?3:1;$('spd').textContent='Vitess
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Reprendre':'Pause'};
 addEventListener('keydown',e=>{if(e.code=='Space'){e.preventDefault();startWave()}if(e.key=='p')$('pause').click()});
 buildBg();reset();requestAnimationFrame(loop);
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

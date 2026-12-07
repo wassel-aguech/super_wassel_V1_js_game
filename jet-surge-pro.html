@@ -757,4 +757,8 @@ buildCourse(0);makeRacers();B=null;rivalMeshes.forEach(function(m){m.visible=fal
 PRO.menu({title:'Jet Surge',msg:'Pilote un hors-bord dans l’archipel : passe les portes pour gagner du temps, saute les rampes, évite mines et rochers, et bats les trois rivaux.',stats:[['Record C1',PRO.getBest('js0')?PRO.getBest('js0').toFixed(1)+'s':'—']],btn:'Démarrer le moteur',hint:'A / D ou ←/→ : barre · W : gaz · S : frein · Espace ou Maj : nitro · P : pause\nMobile : boutons ◀ ▶ et NITRO',cb:function(){rivalMeshes.forEach(function(m){m.visible=true});startRace(0)}});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

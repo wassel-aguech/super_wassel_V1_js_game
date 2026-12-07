@@ -602,4 +602,8 @@ reset();groupsLeft=0;st='menu';
 PRO.menu({title:'Star Strike',msg:'Pilote ton chasseur à travers des vagues d’ennemis, récupère des améliorations d’armes et abats les gardiens géants. Le tir est automatique.',stats:[['Record',best]],btn:'Décoller',hint:'Souris / doigt pour piloter · Espace ou bouton pour la bombe · P pause',cb:start});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

@@ -361,4 +361,8 @@ reset();
 PRO.menu({title:'Stack Tower',msg:'Touche l’écran pour poser le bloc. La partie qui dépasse tombe et la tour rétrécit. Les placements parfaits enchaînés agrandissent le bloc.',stats:[['Record',best]],btn:'Jouer',hint:'Touche l’écran ou Espace pour poser · P pause',cb:begin});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>

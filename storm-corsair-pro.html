@@ -867,4 +867,8 @@ st='menu';
 PRO.menu({title:'Storm Corsair',msg:'Capitaine, trois mers, une flotte ennemie et un Kraken. Joue avec le vent, tire en bordée, éperonne et fais fortune.',stats:[['Record',best||0]],btn:'Hisser les voiles',hint:'Flèches ou ZQSD/WASD : barre et voiles · Espace ou clic : bordée automatique\nJ : bâbord · K : tribord · Maj ou clic droit : éperon · Le vent arrière accélère · P : pause',cb:startNew});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter', lookArea: true});</script>
+</body></html>

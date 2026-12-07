@@ -576,4 +576,8 @@ function loop(n){
 PRO.menu({title:'Void Survivors',msg:'Survis à des hordes sans fin. Ton vaisseau tire tout seul : déplace-toi, récupère les cristaux, monte de niveau et combine tes armes.',stats:[['Record',fmt(best)]],btn:'Jouer',hint:'WASD / flèches ou glisser pour bouger · 1 2 3 pour choisir · P pause',cb:start});
 requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script>
+<!-- Mobile tactile Super Wassel -->
+<script src="touch-controls.js"></script>
+<script>if(window.TouchControls) TouchControls.init({layout: 'shooter'});</script>
+</body></html>
