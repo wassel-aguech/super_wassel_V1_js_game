@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperWassel Casino Social</title>
+<style>
+:root{--bg:#0e0b1a;--panel:#1a1530;--gold:#ffd24a;--gold2:#ff9f1c;--red:#d62839;--green:#1f9d55;--text:#f4f0ff;--muted:#9a93b8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at top,#2a1f55,var(--bg) 60%);color:var(--text);font-family:system-ui,Segoe UI,Arial,sans-serif;min-height:100vh;padding:12px}
+.wrap{max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+h1{font-size:1.4rem;color:var(--gold)}
+.bank{background:var(--panel);border:2px solid var(--gold);border-radius:30px;padding:8px 16px;font-weight:700;display:flex;gap:10px;align-items:center}
+.bank small{color:var(--muted);font-weight:400}
+button{cursor:pointer;border:0;border-radius:10px;font-weight:700;font-size:1rem;padding:10px 16px;color:#1b1200;background:linear-gradient(var(--gold),var(--gold2));transition:transform .1s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:#2c2550;color:var(--text)}
+nav{display:flex;gap:8px;margin-bottom:12px}
+nav button{flex:1;background:#2c2550;color:var(--text)}
+nav button.on{background:linear-gradient(var(--gold),var(--gold2));color:#1b1200}
+.game{display:none;background:var(--panel);border-radius:16px;padding:16px}
+.game.on{display:block}
+.msg{min-height:28px;text-align:center;font-size:1.1rem;font-weight:700;margin:10px 0}
+.win{color:#5dff9a}.lose{color:#ff7b8a}
+.bets{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0}
+.chip{width:52px;height:52px;border-radius:50%;border:4px dashed #fff8;background:var(--red);color:#fff;font-size:.9rem;padding:0}
+.chip.sel{outline:3px solid var(--gold);box-shadow:0 0 12px var(--gold)}
+/* slots */
+.machine{background:#0006;border:4px solid var(--gold);border-radius:18px;padding:16px;display:flex;gap:10px;justify-content:center;margin:12px auto;max-width:420px}
+.reel{flex:1;height:110px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3.6rem;box-shadow:inset 0 0 14px #0006}
+.reel.spin{animation:blur .1s infinite}
+@keyframes blur{50%{transform:translateY(4px);filter:blur(1px)}}
+.paytable{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.8rem;color:var(--muted);text-align:center;margin-top:12px}
+/* roulette */
+.rwrap{position:relative;width:260px;height:260px;margin:0 auto}
+#wheel{width:260px;height:260px;border-radius:50%;transition:transform 4.5s cubic-bezier(.12,.6,.1,1);box-shadow:0 0 20px #000}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:1.6rem;color:var(--gold);z-index:2}
+.table{display:grid;grid-template-columns:44px repeat(12,1fr);gap:3px;margin-top:14px}
+.cell{padding:8px 0;text-align:center;border-radius:6px;font-weight:700;cursor:pointer;position:relative;font-size:.85rem;user-select:none}
+.cell.r{background:var(--red)}.cell.b{background:#111}.cell.g{background:var(--green)}.cell.o{background:#2c2550}
+.cell .amt{position:absolute;top:-6px;right:-4px;background:var(--gold);color:#000;border-radius:10px;font-size:.65rem;padding:1px 5px}
+.outside{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:3px}
+.outside2{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:3px}
+.rlast{display:flex;gap:5px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.rlast span{padding:3px 9px;border-radius:12px;font-size:.8rem;font-weight:700}
+/* dice */
+.dice{display:flex;gap:20px;justify-content:center;margin:16px 0}
+.die{font-size:6rem;line-height:1;background:#fff;color:#111;border-radius:16px;width:110px;height:110px;display:flex;align-items:center;justify-content:center}
+.die.roll{animation:shake .15s infinite}
+@keyframes shake{0%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(12deg) translateY(-8px)}100%{transform:rotate(-12deg)}}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.choices button{background:#2c2550;color:var(--text)}
+.choices button.sel{background:linear-gradient(var(--gold),var(--gold2));color:#1b1200}
+footer{margin-top:14px;font-size:.75rem;color:var(--muted);text-align:center;line-height:1.5}
+@media(max-width:560px){.reel{font-size:2.6rem;height:90px}.die{width:84px;height:84px;font-size:4.5rem}.cell{font-size:.7rem;padding:7px 0}.table{grid-template-columns:32px repeat(12,1fr)}}
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="home.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>🎰 SuperWassel Casino</h1>
+  <div class="bank"><span>🪙 <span id="bal">0</span></span><button class="alt" id="bonus">Bonus du jour</button></div>
+</header>
+
+<nav>
+  <button data-g="slots" class="on">🎰 Machine à sous</button>
+  <button data-g="roulette">🎡 Roulette</button>
+  <button data-g="dice">🎲 Dés</button>
+</nav>
+
+<!-- MACHINE A SOUS -->
+<section class="game on" id="slots">
+  <div class="machine"><div class="reel" id="r0">🍒</div><div class="reel" id="r1">🍋</div><div class="reel" id="r2">🍊</div></div>
+  <div class="msg" id="slotMsg">Choisissez votre mise et lancez !</div>
+  <div class="bets" id="slotBets"></div>
+  <div style="text-align:center"><button id="spinSlot" style="font-size:1.3rem;padding:14px 40px">LANCER</button></div>
+  <div class="paytable" id="paytable"></div>
+</section>
+
+<!-- ROULETTE -->
+<section class="game" id="roulette">
+  <div class="rwrap"><div class="pointer">▼</div><canvas id="wheel" width="520" height="520"></canvas></div>
+  <div class="msg" id="rMsg">Placez vos jetons sur la table.</div>
+  <div class="bets" id="rChips"></div>
+  <div class="table" id="rTable"></div>
+  <div class="outside" id="rDozens"></div>
+  <div class="outside2" id="rOutside"></div>
+  <div class="bets" style="margin-top:14px">
+    <button id="rSpin">TOURNER</button>
+    <button class="alt" id="rClear">Effacer les mises</button>
+    <span>Mise totale : <b id="rTotal">0</b></span>
+  </div>
+  <div class="rlast" id="rLast"></div>
+</section>
+
+<!-- DES -->
+<section class="game" id="dice">
+  <div class="dice"><div class="die" id="d1">⚀</div><div class="die" id="d2">⚁</div></div>
+  <div class="msg" id="dMsg">Pariez sur la somme des deux dés.</div>
+  <div class="choices" id="dChoices">
+    <button data-c="under" class="sel">Moins de 7<br><small>gain x2.2</small></button>
+    <button data-c="seven">Exactement 7<br><small>gain x5</small></button>
+    <button data-c="over">Plus de 7<br><small>gain x2.2</small></button>
+  </div>
+  <div class="bets" id="dBets"></div>
+  <div style="text-align:center"><button id="rollDice" style="font-size:1.3rem;padding:14px 40px">LANCER LES DÉS</button></div>
+</section>
+
+<footer>
+  ⚠️ Jeu de divertissement uniquement. Les jetons sont virtuels, n'ont aucune valeur monétaire et ne peuvent être ni achetés, ni échangés, ni retirés. Réservé aux 18 ans et plus.
+</footer>
+</div>
+
+<script>
+/* ===== Portefeuille de jetons (localStorage) ===== */
+const KEY='sw_casino_v1';
+let state={bal:1000,bonusAt:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.bal==='number')state=s}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function render(){$('bal').textContent=state.bal.toLocaleString('fr-FR')}
+function add(n){state.bal+=n;save();render()}
+$('bonus').onclick=()=>{
+  const now=Date.now(),wait=24*3600*1000;
+  if(state.bal<=0){state.bal=500;state.bonusAt=now;save();render();alert('Vous recevez 500 jetons pour repartir !');return}
+  if(now-state.bonusAt>=wait){state.bal+=500;state.bonusAt=now;save();render();alert('🎁 +500 jetons de bonus quotidien !')}
+  else{const h=Math.ceil((wait-(now-state.bonusAt))/3600000);alert('Prochain bonus dans environ '+h+' h.')}
+};
+const rnd=n=>Math.floor(Math.random()*n);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===== Navigation ===== */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.game').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.g).classList.add('on');
+});
+
+/* ===== Sélecteur de mise générique ===== */
+function makeBetPicker(el,values,def,onChange){
+  let cur=def;
+  values.forEach(v=>{
+    const b=document.createElement('button');b.className='chip'+(v===def?' sel':'');b.textContent=v;
+    b.onclick=()=>{cur=v;el.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));b.classList.add('sel');onChange&&onChange(v)};
+    el.appendChild(b);
+  });
+  return ()=>cur;
+}
+
+/* ===== MACHINE A SOUS ===== */
+const SYM=[['🍒',30,8],['🍋',25,12],['🍊',20,16],['🍇',12,25],['🔔',7,50],['⭐',4,100],['💎',2,250],['7️⃣',1,500]];
+const TOTAL=SYM.reduce((a,s)=>a+s[1],0);
+function pick(){let r=rnd(TOTAL);for(const s of SYM){if((r-=s[1])<0)return s}}
+const slotBet=makeBetPicker($('slotBets'),[10,25,50,100,250],10);
+$('paytable').innerHTML=SYM.map(s=>`<div>${s[0]}${s[0]}${s[0]}<br>x${s[2]}</div>`).join('')+'<div>🍒🍒<br>x2</div><div>🍒 (1er rouleau)<br>x1</div>';
+let spinning=false;
+$('spinSlot').onclick=async()=>{
+  if(spinning)return;const bet=slotBet();
+  if(state.bal<bet){$('slotMsg').className='msg lose';$('slotMsg').textContent='Pas assez de jetons.';return}
+  spinning=true;$('spinSlot').disabled=true;add(-bet);
+  $('slotMsg').className='msg';$('slotMsg').textContent='...';
+  const res=[pick(),pick(),pick()];
+  const timers=[0,1,2].map(i=>{$('r'+i).classList.add('spin');return setInterval(()=>$('r'+i).textContent=SYM[rnd(SYM.length)][0],70)});
+  for(let i=0;i<3;i++){await sleep(700+i*500);clearInterval(timers[i]);$('r'+i).classList.remove('spin');$('r'+i).textContent=res[i][0]}
+  let mult=0;
+  if(res[0][0]===res[1][0]&&res[1][0]===res[2][0])mult=res[0][2];
+  else if(res[0][0]==='🍒'&&res[1][0]==='🍒')mult=2;
+  else if(res[0][0]==='🍒')mult=1;
+  const gain=bet*mult;
+  if(gain>0){add(gain);$('slotMsg').className='msg win';$('slotMsg').textContent=(mult>=8?'🎉 JACKPOT ! ':'Gagné ! ')+'+'+gain+' jetons (x'+mult+')'}
+  else{$('slotMsg').className='msg lose';$('slotMsg').textContent='Perdu... retentez votre chance !'}
+  spinning=false;$('spinSlot').disabled=false;
+};
+
+/* ===== ROULETTE ===== */
+const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const colorOf=n=>n===0?'g':REDS.has(n)?'r':'b';
+(function drawWheel(){
+  const c=$('wheel'),x=c.getContext('2d'),R=260,n=37,a=Math.PI*2/n;
+  x.translate(R,R);x.rotate(-Math.PI/2);
+  ORDER.forEach((num,i)=>{
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,R-4,i*a,(i+1)*a);x.closePath();
+    x.fillStyle=num===0?'#1f9d55':REDS.has(num)?'#d62839':'#161616';x.fill();x.strokeStyle='#c9a227';x.lineWidth=2;x.stroke();
+    x.save();x.rotate(i*a+a/2);x.translate(R-34,0);x.rotate(Math.PI/2);
+    x.fillStyle='#fff';x.font='bold 24px Arial';x.textAlign='center';x.fillText(num,0,0);x.restore();
+  });
+  x.beginPath();x.arc(0,0,R*0.55,0,Math.PI*2);x.fillStyle='#2a1f55';x.fill();x.strokeStyle='#ffd24a';x.lineWidth=6;x.stroke();
+  x.beginPath();x.arc(0,0,R*0.12,0,Math.PI*2);x.fillStyle='#ffd24a';x.fill();
+})();
+const chipVal=makeBetPicker($('rChips'),[10,25,50,100,500],10);
+let bets={},rSpinning=false,wheelRot=0;
+function refreshBets(){
+  document.querySelectorAll('#roulette .cell').forEach(c=>{
+    const old=c.querySelector('.amt');old&&old.remove();
+    const v=bets[c.dataset.k];if(v){const s=document.createElement('span');s.className='amt';s.textContent=v;c.appendChild(s)}
+  });
+  $('rTotal').textContent=Object.values(bets).reduce((a,b)=>a+b,0);
+}
+function addCell(parent,key,label,cls){
+  const d=document.createElement('div');d.className='cell '+cls;d.dataset.k=key;d.textContent=label;
+  d.onclick=()=>{
+    if(rSpinning)return;const v=chipVal();
+    if(state.bal<v){$('rMsg').className='msg lose';$('rMsg').textContent='Pas assez de jetons.';return}
+    add(-v);bets[key]=(bets[key]||0)+v;refreshBets();
+  };
+  parent.appendChild(d);
+}
+(function buildTable(){
+  const t=$('rTable');
+  const z=document.createElement('div');z.className='cell g';z.dataset.k='n0';z.textContent='0';
+  z.style.gridRow='1 / span 3';z.style.display='flex';z.style.alignItems='center';z.style.justifyContent='center';
+  z.onclick=()=>{if(rSpinning)return;const v=chipVal();if(state.bal<v)return;add(-v);bets.n0=(bets.n0||0)+v;refreshBets()};
+  t.appendChild(z);
+  for(let row=0;row<3;row++)for(let col=0;col<12;col++){const n=col*3+(3-row);addCell(t,'n'+n,n,colorOf(n))}
+  [['d1','1ère douzaine (1-12)'],['d2','2ème douzaine (13-24)'],['d3','3ème douzaine (25-36)']].forEach(a=>addCell($('rDozens'),a[0],a[1],'o'));
+  [['low','1-18'],['even','Pair'],['red','Rouge'],['black','Noir'],['odd','Impair'],['high','19-36']].forEach(a=>addCell($('rOutside'),a[0],a[1],a[0]==='red'?'r':a[0]==='black'?'b':'o'));
+})();
+function payout(k,n){
+  if(k[0]==='n')return +k.slice(1)===n?36:0;
+  if(n===0)return 0;
+  switch(k){
+    case 'red':return REDS.has(n)?2:0;case 'black':return !REDS.has(n)?2:0;
+    case 'even':return n%2===0?2:0;case 'odd':return n%2===1?2:0;
+    case 'low':return n<=18?2:0;case 'high':return n>=19?2:0;
+    case 'd1':return n<=12?3:0;case 'd2':return n>=13&&n<=24?3:0;case 'd3':return n>=25?3:0;
+  }return 0;
+}
+$('rClear').onclick=()=>{if(rSpinning)return;add(Object.values(bets).reduce((a,b)=>a+b,0));bets={};refreshBets();$('rMsg').textContent='Mises effacées.'};
+$('rSpin').onclick=async()=>{
+  if(rSpinning)return;const total=Object.values(bets).reduce((a,b)=>a+b,0);
+  if(!total){$('rMsg').className='msg lose';$('rMsg').textContent='Placez au moins une mise.';return}
+  rSpinning=true;$('rSpin').disabled=true;$('rMsg').className='msg';$('rMsg').textContent='Les jeux sont faits...';
+  const idx=rnd(37),num=ORDER[idx],a=360/37,center=(idx+0.5)*a;
+  wheelRot=wheelRot-(wheelRot%360)+360*6+(360-center);
+  $('wheel').style.transform=`rotate(${wheelRot}deg)`;
+  await sleep(4700);
+  let gain=0;for(const k in bets)gain+=bets[k]*payout(k,num);
+  if(gain>0)add(gain);
+  const col=colorOf(num)==='r'?'rouge':colorOf(num)==='b'?'noir':'vert';
+  $('rMsg').className='msg '+(gain>total?'win':gain>0?'':'lose');
+  $('rMsg').textContent=`Numéro ${num} (${col}) — `+(gain>0?`vous récupérez ${gain} jetons`:'perdu');
+  const s=document.createElement('span');s.textContent=num;s.style.background=num===0?'#1f9d55':REDS.has(num)?'#d62839':'#111';
+  $('rLast').prepend(s);while($('rLast').children.length>12)$('rLast').lastChild.remove();
+  bets={};refreshBets();rSpinning=false;$('rSpin').disabled=false;
+};
+
+/* ===== DES ===== */
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+let choice='under';
+document.querySelectorAll('#dChoices button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#dChoices button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');choice=b.dataset.c;
+});
+const dBet=makeBetPicker($('dBets'),[10,25,50,100,250],10);
+let rolling=false;
+$('rollDice').onclick=async()=>{
+  if(rolling)return;const bet=dBet();
+  if(state.bal<bet){$('dMsg').className='msg lose';$('dMsg').textContent='Pas assez de jetons.';return}
+  rolling=true;$('rollDice').disabled=true;add(-bet);$('dMsg').className='msg';$('dMsg').textContent='...';
+  const a=rnd(6),b=rnd(6),sum=a+b+2;
+  ['d1','d2'].forEach(i=>$(i).classList.add('roll'));
+  const t=setInterval(()=>{$('d1').textContent=FACES[rnd(6)];$('d2').textContent=FACES[rnd(6)]},90);
+  await sleep(1400);clearInterval(t);
+  ['d1','d2'].forEach(i=>$(i).classList.remove('roll'));
+  $('d1').textContent=FACES[a];$('d2').textContent=FACES[b];
+  let mult=0;
+  if(choice==='under'&&sum<7)mult=2.2;else if(choice==='over'&&sum>7)mult=2.2;else if(choice==='seven'&&sum===7)mult=5;
+  const gain=Math.floor(bet*mult);
+  if(gain>0){add(gain);$('dMsg').className='msg win';$('dMsg').textContent=`Total ${sum} — gagné ! +${gain} jetons`}
+  else{$('dMsg').className='msg lose';$('dMsg').textContent=`Total ${sum} — perdu, retentez !`}
+  rolling=false;$('rollDice').disabled=false;
+};
+
+render();
+</script>
+</body>
+</html>

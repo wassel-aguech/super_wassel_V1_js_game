@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Super Wassel Arcade</title>
+<style>
+:root{--bg:#f3f4f8;--fg:#14161f;--card:#fff;--ac:#e8590c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f18;--fg:#eef0f8;--card:#171a28;--ac:#ff7a2f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f18;--fg:#eef0f8;--card:#171a28;--ac:#ff7a2f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center}
+h1{margin:14px 0 4px;font-size:22px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:10px}
+button{background:var(--card);color:var(--fg);border:2px solid var(--ac);border-radius:10px;padding:8px 16px;font-size:15px;cursor:pointer}
+button.on{background:var(--ac);color:#fff}
+.box{width:min(94vw,420px);margin:0 auto;background:var(--card);border-radius:14px;padding:10px}
+canvas{width:100%;display:block;border-radius:10px;background:#0b0e1a;touch-action:none}
+#hud{margin:8px 0;font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pad button{padding:12px}
+small{opacity:.7;display:block;margin:8px}
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="home.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+<h1>🎮 Super Wassel Arcade</h1>
+<div class="tabs"><button id="t2" class="on">2D · Snake</button><button id="t3">3D · Cube Runner</button></div>
+<div class="box">
+  <div id="hud">Score : 0</div>
+  <div id="g2"><canvas id="c2" width="400" height="400"></canvas>
+    <div class="pad"><span></span><button data-d="u">▲</button><span></span><button data-d="l">◀</button><button data-d="d">▼</button><button data-d="r">▶</button></div>
+    <small>Flèches du clavier ou boutons. Mange les pommes !</small></div>
+  <div id="g3" style="display:none"><div id="v3"></div>
+    <small>Flèches ← → ou touche la gauche/droite de l’écran. Évite les blocs rouges.</small></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const hud=document.getElementById('hud');
+let mode=2;
+function setMode(m){mode=m;g2.style.display=m==2?'':'none';g3.style.display=m==3?'':'none';
+ t2.className=m==2?'on':'';t3.className=m==3?'on':'';
+ if(m==2){snakeReset()}else{runReset()}}
+t2.onclick=()=>setMode(2);t3.onclick=()=>setMode(3);
+
+/* ---------- 2D SNAKE ---------- */
+const cv=document.getElementById('c2'),cx=cv.getContext('2d'),N=20,S=20;
+let sn,dir,nd,food,sc2,dead2;
+function snakeReset(){sn=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir=nd={x:1,y:0};sc2=0;dead2=false;place();hud.textContent='Score : 0'}
+function place(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(sn.some(s=>s.x==food.x&&s.y==food.y))}
+function turn(d){const m={u:{x:0,y:-1},d:{x:0,y:1},l:{x:-1,y:0},r:{x:1,y:0}}[d];
+ if(dead2){snakeReset();return}
+ if(m.x!==-dir.x||m.y!==-dir.y)nd=m}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>turn(b.dataset.d));
+function tick2(){
+ if(mode!=2)return;
+ if(!dead2){dir=nd;const h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(s=>s.x==h.x&&s.y==h.y)){dead2=true;hud.textContent='Perdu ! Score : '+sc2+' — appuie une touche pour rejouer'}
+  else{sn.unshift(h);if(h.x==food.x&&h.y==food.y){sc2++;hud.textContent='Score : '+sc2;place()}else sn.pop()}}
+ cx.fillStyle='#0b0e1a';cx.fillRect(0,0,400,400);
+ cx.fillStyle='#ff4d4d';cx.beginPath();cx.arc(food.x*S+10,food.y*S+10,8,0,7);cx.fill();
+ sn.forEach((s,i)=>{cx.fillStyle=i?'#37d67a':'#9bffc0';cx.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)});
+}
+setInterval(tick2,110);
+
+/* ---------- 3D CUBE RUNNER ---------- */
+let R,scene,cam,player,obs,lane,speed,sc3,dead3,last=0,ready=false;
+function init3(){
+ const v=document.getElementById('v3');
+ R=new THREE.WebGLRenderer({antialias:true});R.setSize(396,500);R.domElement.style.cssText='width:100%;border-radius:10px;touch-action:none';v.appendChild(R.domElement);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0e1a);scene.fog=new THREE.Fog(0x0b0e1a,10,60);
+ cam=new THREE.PerspectiveCamera(65,396/500,.1,100);cam.position.set(0,3.2,6);cam.lookAt(0,0,-6);
+ scene.add(new THREE.AmbientLight(0xffffff,.6));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,8,5);scene.add(dl);
+ const grid=new THREE.GridHelper(200,100,0xe8590c,0x2a3050);grid.position.z=-60;scene.add(grid);
+ player=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),new THREE.MeshStandardMaterial({color:0x37d67a}));player.position.y=.6;scene.add(player);
+ const t=e=>{const r=R.domElement.getBoundingClientRect();go((e.clientX-r.left)<r.width/2?-1:1)};
+ R.domElement.addEventListener('pointerdown',t);
+ ready=true;
+}
+function runReset(){
+ if(!ready)init3();
+ if(obs)obs.forEach(o=>scene.remove(o));
+ obs=[];lane=0;speed=14;sc3=0;dead3=false;player.position.x=0;hud.textContent='Score : 0';
+ requestAnimationFrame(loop3);
+}
+function go(d){if(dead3){runReset();return}lane=Math.max(-1,Math.min(1,lane+d))}
+addEventListener('keydown',e=>{
+ if(mode==3){if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)}
+ else{const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(m){turn(m);e.preventDefault()}}
+});
+let spawnT=0;
+function loop3(t){
+ if(mode!=3)return;
+ const dt=Math.min((t-last)/1000||0,.05);last=t;
+ if(!dead3){
+  speed+=dt*.4;sc3+=dt*speed;hud.textContent='Score : '+Math.floor(sc3);
+  player.position.x+=(lane*2.4-player.position.x)*Math.min(1,dt*12);
+  spawnT-=dt;if(spawnT<=0){spawnT=Math.max(.35,1.1-speed*.02);
+   const o=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.MeshStandardMaterial({color:0xff4d4d}));
+   o.position.set((Math.floor(Math.random()*3)-1)*2.4,.8,-60);scene.add(o);obs.push(o)}
+  for(let i=obs.length-1;i>=0;i--){const o=obs[i];o.position.z+=speed*dt;o.rotation.y+=dt;
+   if(Math.abs(o.position.z-player.position.z)<1.3&&Math.abs(o.position.x-player.position.x)<1.4){dead3=true;hud.textContent='Perdu ! Score : '+Math.floor(sc3)+' — touche pour rejouer'}
+   if(o.position.z>10){scene.remove(o);obs.splice(i,1)}}
+ }
+ R.render(scene,cam);requestAnimationFrame(loop3);
+}
+snakeReset();
+</script>
+</body>
+</html>

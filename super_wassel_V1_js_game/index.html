@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Super Wassel — Jeu de plateforme rétro gratuit</title>
+  <meta name="description" content="Super Wassel : jeu de plateforme rétro en JavaScript. Cours, saute, fracasse les briques, attrape la couronne et atteins le château à travers 5 niveaux de difficulté croissante.">
+  <link rel="canonical" href="https://superwassel.live/">
+  <meta name="theme-color" content="#0f1a3b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Super Wassel — Jeu de plateforme rétro">
+  <meta property="og:description" content="5 niveaux, slimes, scarabées, blocs ?, couronne étoile et château final. Le niveau 5 est le plus difficile !">
+  <meta property="og:url" content="https://superwassel.live/">
+  <meta property="og:image" content="https://superwassel.live/badge.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="badge.png">
+  <link rel="apple-touch-icon" href="avatar.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Kaushan+Script&family=IBM+Plex+Mono:wght@400;500&display=swap">
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1054537650564940"
+     crossorigin="anonymous"></script>
+	
+<style>
+  /* ===== Super Wassel V1.1 — visuel amélioré ===== */
+  :root {
+    --bg: #0f1a3b;
+    --bg2: #0a1230;
+    --fg: #eef2ff;
+    --muted: #9fb0e0;
+    --gold: #ffd23f;
+    --red: #e5262e;
+    --ink: #14306e;
+    --card: #16245c;
+    --font-display: "Lilita One", "Trebuchet MS", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    --chrome: 92px;
+    color-scheme: dark;
+  }
+  @media (pointer: coarse) { :root { --chrome: 208px; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #243a86 0%, transparent 60%),
+      radial-gradient(800px 400px at 90% 110%, #1c2a66 0%, transparent 55%),
+      var(--bg);
+    color: var(--fg);
+    font-family: var(--font-display);
+    padding-block: 10px max(10px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    min-height: 100dvh;
+  }
+  header, .stage { width: min(100%, calc((100dvh - var(--chrome)) * 800 / 448)); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  h1 { margin: 0; font-size: 20px; font-weight: 400; letter-spacing: .06em; color: var(--gold); text-transform: uppercase; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  h1 small { display: block; font: 500 10px var(--font-mono); color: var(--muted); letter-spacing: .14em; text-transform: none; }
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tools button {
+    font: 500 12px var(--font-mono); color: var(--muted); background: rgba(255,255,255,.04);
+    border: 1px solid #34457d; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    transition: transform .12s ease, border-color .15s, color .15s, background .15s;
+  }
+  .tools button:hover { color: var(--fg); border-color: var(--muted); background: rgba(255,255,255,.08); transform: translateY(-1px); }
+  .tools button:active { transform: translateY(0) scale(.97); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .vol { display: flex; align-items: center; gap: 6px; font: 500 12px var(--font-mono); color: var(--muted); border: 1px solid #34457d; border-radius: 999px; padding: 4px 10px; background: rgba(255,255,255,.04); }
+  .vol input[type="range"] { width: 80px; accent-color: var(--gold); cursor: pointer; }
+
+  .stage {
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 800 / 448;
+    height: auto;
+    flex: 0 0 auto;
+    background: #000;
+    border: 3px solid #0a1230;
+    border-radius: 12px;
+    overflow: hidden;
+    width: min(100%, calc((100dvh - var(--chrome)) * 800 / 448));
+    max-width: 100%;
+    margin: 0 auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.06) inset;
+  }
+  #game { display: block; width: 100%; height: auto; aspect-ratio: 800 / 448; }
+  canvas { display: block; width: 100%; height: auto; }
+
+  /* Zone cliquable posée sur le "Let's Play !" dessiné dans le canvas */
+  .play-hit {
+    position: absolute; left: 47%; top: 44%; width: 28%; height: 14%;
+    background: transparent; border: 0; cursor: pointer; border-radius: 12px;
+  }
+  .play-hit::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 14px;
+    border: 3px solid rgba(255,255,255,.9);
+    animation: playPulse 1.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes playPulse {
+    0%, 100% { opacity: .15; transform: scale(.98); }
+    50% { opacity: .85; transform: scale(1.03); }
+  }
+  .play-hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .play-hit:focus-visible::after { animation: none; opacity: 1; }
+
+  #end {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(10, 16, 44, .82);
+    backdrop-filter: blur(4px);
+    opacity: 1; transition: opacity .25s ease;
+  }
+  #end[hidden] { display: none; opacity: 0; }
+  .end-box { display: flex; flex-direction: column; align-items: center; gap: 2cqw; text-align: center; padding: 0 4cqw; animation: popIn .35s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes popIn { from { transform: scale(.85) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .end-box h2 {
+    margin: 0; font-weight: 400; font-size: 10cqw; color: var(--gold);
+    -webkit-text-stroke: .8cqw var(--ink); paint-order: stroke fill;
+    text-shadow: 0 .8cqw 0 #b45a00; letter-spacing: .02em;
+  }
+  .end-box p { margin: 0; font: 500 max(12px, 2cqw) var(--font-mono); color: var(--fg); }
+  .retry {
+    margin-top: 1cqw; font: 400 4cqw "Kaushan Script", "Brush Script MT", cursive; font-style: italic; color: #fff; cursor: pointer;
+    background: linear-gradient(#f23a3f, #c4121f); border: .5cqw solid #7d0d14; padding: .8cqw 5cqw 1.2cqw;
+    border-radius: 1.2cqw; text-shadow: 0 .3cqw 0 rgba(0,0,0,.35);
+    transition: transform .12s ease, filter .15s;
+    box-shadow: 0 6px 20px rgba(229,38,46,.4);
+  }
+  .retry:hover { filter: brightness(1.12); transform: translateY(-1px) scale(1.02); }
+  .retry:active { transform: scale(.97); }
+
+  .hint { font: 400 12px var(--font-mono); color: var(--muted); text-align: center; max-width: 720px; }
+  .hint kbd { background: rgba(255,255,255,.08); border: 1px solid #34457d; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; font-family: inherit; }
+  @media (pointer: coarse) { .hint { display: none; } }
+
+  .pad { display: none; width: min(100%, 520px); justify-content: space-between; gap: 12px; touch-action: none; }
+  @media (pointer: coarse) { .pad { display: flex; } }
+  .pad .grp { display: flex; gap: 12px; }
+  .pad button {
+    width: 68px; height: 68px; border-radius: 50%; border: 3px solid #e9efff;
+    background: rgba(8, 14, 36, .85); color: #fff; font: 400 26px var(--font-display);
+    display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; padding: 0;
+    box-shadow: 0 6px 18px rgba(0,0,0,.45);
+    transition: transform .08s, background .12s;
+  }
+  .pad button:active { background: #2b3d7a; transform: scale(.93); }
+  .pad .b { font-size: 22px; }
+
+  .portrait-tip { display: none; font: 500 11px var(--font-mono); color: var(--gold); }
+  @media (orientation: portrait) and (pointer: coarse) { .portrait-tip { display: block; } }
+
+  footer { font: 400 11px var(--font-mono); color: var(--muted); opacity: .8; }
+  footer a { color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play-hit::after, .end-box, .retry { animation: none; }
+    * { transition: none !important; }
+  }
+  @media (pointer: coarse) and (orientation: portrait) {
+    body {
+      background: #0c1733;
+      overflow-x: hidden;
+      overflow-y: auto;
+      align-items: stretch;
+    }
+    header, .stage { width: 100%; }
+    header { align-items: flex-start; }
+    .brand { min-width: 0; }
+    h1 { font-size: clamp(18px, 5vw, 24px); }
+    h1 small { letter-spacing: .08em; }
+    .tools {
+      width: 100%;
+      justify-content: center;
+    }
+    .online-stats { order: 5; }
+    .stage { max-width: 800px; }
+    .pad {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 800px;
+      gap: 12px;
+      padding: 0 8px;
+    }
+    .pad .grp {
+      gap: 8px;
+    }
+    .pad .grp:last-child {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 8px;
+    }
+    .pad button {
+      width: 60px;
+      height: 60px;
+    }
+    footer {
+      text-align: center;
+      line-height: 1.6;
+    }
+  }
+  @media (pointer: coarse) and (orientation: landscape) {
+    :root { --chrome: 70px; }
+    body {
+      background: #0c1733;
+      overflow: hidden;
+      gap: 4px;
+      padding-block: 4px;
+      padding-inline: max(8px, env(safe-area-inset-left, 0px));
+    }
+    header {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 44px;
+      align-items: center;
+    }
+    .brand img { width: 26px; height: 26px; }
+    h1 { font-size: 17px; }
+    h1 small { font-size: 8px; }
+    .tools { gap: 5px; }
+    .tools button, .vol, .online-stats {
+      font-size: 10px;
+      padding: 4px 7px;
+    }
+    .vol input[type="range"] { width: 58px; }
+    .stage {
+      width: min(100%, calc((100dvh - var(--chrome)) * 800 / 448));
+      max-width: 100%;
+    }
+    .hint, .portrait-tip, footer { display: none; }
+    .pad {
+      position: fixed;
+      z-index: 5;
+      left: max(8px, env(safe-area-inset-left, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+      bottom: max(6px, env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      width: auto;
+      max-width: none;
+      padding: 0;
+      pointer-events: none;
+    }
+    .pad .grp { gap: 8px; pointer-events: auto; }
+    .pad .grp:last-child {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      gap: 7px;
+    }
+    .pad button {
+      width: 54px;
+      height: 54px;
+      border-width: 2px;
+      background: rgba(8, 14, 36, .72);
+    }
+  }
+  @media (pointer: coarse) and (orientation: portrait) and (max-width: 380px) {
+    .pad .grp:last-child {
+      grid-template-columns: repeat(3, 52px);
+    }
+    .pad button {
+      width: 52px;
+      height: 52px;
+    }
+  }
+  .online-stats {
+     display:flex; align-items:center; gap:8px;
+     font:500 11px var(--font-mono); color:var(--fg);
+     background:rgba(16,34,76,.8); border:1px solid #34457d;
+     border-radius:999px; padding:6px 10px; white-space:nowrap;
+   }
+   .online-stats .online-dot {
+     width:7px; height:7px; border-radius:50%;
+     background:#39e58c; box-shadow:0 0 8px rgba(57,229,140,.65);
+     display:inline-block;
+   }
+   .online-stats b { color:var(--gold); font-weight:500; }
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="../home.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+
+<header>
+  <div class="brand">
+    <img src="avatar.png" alt="Avatar Super Wassel" width="30" height="30">
+    <h1>Super Wassel <small>plateforme rétro · 5 niveaux</small></h1>
+  </div>
+  <div class="tools">
+    <button id="pauseBtn" type="button">Pause</button>
+    <button id="muteBtn" type="button">Son : on</button>
+    <label class="vol" title="Volume">🔊 <input id="volRange" type="range" min="0" max="100" value="90" aria-label="Volume"></label>
+    <button id="fsBtn" type="button" title="Plein écran">⛶</button>
+	 <div class="online-stats" id="onlineStats" title="Présence en temps réel">
+     <span class="online-dot"></span>
+     En ligne <b id="onlineCount">0</b> · 🎮 <b id="playingCount">0</b>
+   </div>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <canvas id="game" aria-label="Super Wassel, jeu de plateforme"></canvas>
+  <button class="play-hit" id="playBtn" type="button" aria-label="Jouer"></button>
+  <div id="end" hidden>
+    <div class="end-box">
+      <h2 id="endTitle">Game over</h2>
+      <p id="endText"></p>
+      <button class="retry" id="retryBtn" type="button">Rejouer</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint"><kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> : bouger · <kbd>Espace</kbd> ou <kbd>↑</kbd> : sauter / double saut · <kbd>S</kbd> ou <kbd>↓</kbd> : glissade · <kbd>C</kbd> : dash · <kbd>Shift</kbd> ou <kbd>X</kbd> : courir et tirer · <kbd>E</kbd> : capacité spéciale · <kbd>P</kbd> : pause · <kbd>M</kbd> : son</div>
+<div class="portrait-tip">🔄 Tourne ton téléphone pour une plus grande zone de jeu</div>
+
+<div class="pad" id="pad">
+  <div class="grp">
+    <button type="button" data-k="left" aria-label="Gauche">◀</button>
+    <button type="button" data-k="right" aria-label="Droite">▶</button>
+  </div>
+  <div class="grp">
+    <button type="button" class="b" data-k="run" aria-label="Courir et tirer">B</button>
+    <button type="button" class="b" data-k="dash" aria-label="Dash">D</button>
+    <button type="button" class="b" data-k="slide" aria-label="Glissade">▼</button>
+    <button type="button" data-k="jump" aria-label="Sauter">▲</button>
+    <button type="button" class="b" data-k="special" aria-label="Capacité spéciale">E</button>
+    <button type="button" class="b" data-k="continue" id="continueBtn" aria-label="Continuer" hidden>▶</button>
+  </div>
+</div>
+
+<footer>© 2026 Super Wassel | Made with ❤️ by Wassel Aguech | <a href="https://superwassel.live">superwassel.live</a></footer>
+
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="title.js"></script>
+<script src="game.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="online.js"></script>
+<script>
+(function () {
+  // Volume persistant + plein écran (surcouche, ne touche pas au moteur)
+  try {
+    var AU = window.WASSEL && window.WASSEL.audio;
+    var vol = document.getElementById('volRange');
+    var muteBtn = document.getElementById('muteBtn');
+    if (AU && vol) {
+      var v0 = AU.getVolume ? AU.getVolume() : 0.9;
+      vol.value = Math.round(v0 * 100);
+      if (AU.isMuted && AU.isMuted()) { muteBtn.textContent = 'Son : off'; vol.disabled = true; }
+      vol.addEventListener('input', function () {
+        AU.init();
+        AU.setVolume(vol.value / 100);
+        if (AU.isMuted() && vol.value > 0) { AU.setMuted(false); muteBtn.textContent = 'Son : on'; vol.disabled = false; }
+      });
+      // garde le slider synchro quand M / bouton mute est utilisé dans game.js
+      new MutationObserver(function () {
+        var off = /off/.test(muteBtn.textContent);
+        vol.disabled = off;
+      }).observe(muteBtn, { childList: true, characterData: true, subtree: true });
+    }
+    var fs = document.getElementById('fsBtn');
+    var stage = document.getElementById('stage');
+    if (fs && stage) fs.addEventListener('click', function () {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (stage.requestFullscreen) stage.requestFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } catch (e) {}
+    });
+  } catch (e) {}
+})();
+</script>
+
+<script>window.__CF$cv$params={r:'a590a0deac0ce189',t:'MTc5NDQzNTA0MQ==',u:'01a1cca9c89675dfbb76d9b0d9e28149',ut:'lDaCA3QsTTQqPgQ2PdCjYBWOOhSSh1EKQHV4NdFOaGw-1794435041-1.2.1.1-sXaO2rp_Ms59RAFvaCE2fYJjguueeBXvXk1pvNwLU67zzxW4qZ1kBc0bfcxkpZBhoS3aWNV14opPEnmVMWHGYKxXsqTtfhKU86JLm4xjlxI',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a590a0deac0ce189',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
+</html>
