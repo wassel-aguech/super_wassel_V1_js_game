@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Stack Tower 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#101c30;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif;color:#fff}
+canvas{display:block}
+#score{position:fixed;top:14px;left:0;right:0;text-align:center;font-size:56px;font-weight:800;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,18,32,.78);text-align:center;padding:16px}
+#ui h1{margin:0;font-size:clamp(32px,8vw,54px);color:#ff9a6b}
+#ui p{margin:0;opacity:.88;max-width:420px;line-height:1.4}
+button{font:inherit;font-weight:700;font-size:20px;padding:12px 32px;border:0;border-radius:12px;background:#ff9a6b;color:#2b1204;cursor:pointer}
+</style></head><body>
+<div id="score">0</div>
+<div id="ui"><h1 id="t">Stack Tower 3D</h1><p id="m">Touche l'écran (ou Espace) pour poser le bloc. La partie qui dépasse tombe : la tour rétrécit. Pose précisément pour monter le plus haut possible.</p><button id="b">Jouer</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const ui=document.getElementById('ui'),T=document.getElementById('t'),M=document.getElementById('m'),B=document.getElementById('b'),S=document.getElementById('score');
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+R.setSize(innerWidth,innerHeight);
+document.body.insertBefore(R.domElement,document.body.firstChild);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x101c30);
+scene.add(new THREE.AmbientLight(0xffffff,.65));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(5,12,3);scene.add(dl);
+let cam;
+function mkCam(){
+  const a=innerWidth/innerHeight;
+  let hw=6.5,hh=hw/a;
+  if(hh<5){hh=5;hw=hh*a}
+  cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,-60,120);
+}
+mkCam();
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);mkCam()});
+const BH=.5;
+function mkMesh(w,d,x,y,z,col){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,BH,d),new THREE.MeshLambertMaterial({color:col}));
+  m.position.set(x,y,z);scene.add(m);return m;
+}
+const colorFor=n=>new THREE.Color().setHSL(((n*17)%360)/360,.65,.58);
+let stack=[],fall=[],cur=null,axis='x',dir=1,pos=-5,score=0,run=false,camY=0,best=0;
+try{best=+localStorage.getItem('st_best')||0}catch(e){}
+function reset(){
+  for(const b of stack)scene.remove(b.m);
+  for(const f of fall)scene.remove(f.m);
+  if(cur&&cur.m)scene.remove(cur.m);
+  stack=[];fall=[];score=0;camY=0;S.textContent='0';
+  stack.push({m:mkMesh(3,3,0,0,0,colorFor(0)),x:0,z:0,w:3,d:3,y:0});
+  spawn();run=true;
+}
+function spawn(){
+  const top=stack[stack.length-1];
+  axis=stack.length%2?'x':'z';dir=1;pos=-5;
+  const y=stack.length*BH;
+  cur={x:axis==='x'?pos:top.x,z:axis==='z'?pos:top.z,w:top.w,d:top.d,y};
+  cur.m=mkMesh(cur.w,cur.d,cur.x,y,cur.z,colorFor(stack.length));
+}
+function place(){
+  const top=stack[stack.length-1],a=axis;
+  const size=a==='x'?cur.w:cur.d,tc=top[a],cc=cur[a];
+  let delta=cc-tc;
+  if(Math.abs(delta)<.12){delta=0;cur[a]=tc}
+  const overlap=size-Math.abs(delta);
+  if(overlap<=0){gameover();return}
+  if(delta!==0){
+    const half=size/2;
+    const left=Math.max(cc-half,tc-half),right=Math.min(cc+half,tc+half);
+    const nc=(left+right)/2;
+    const oSize=Math.abs(delta);
+    const oc=delta>0?(tc+half+cc+half)/2:(tc-half+cc-half)/2;
+    const ow=a==='x'?oSize:cur.w,od=a==='x'?cur.d:oSize;
+    const om=mkMesh(ow,od,a==='x'?oc:cur.x,cur.y,a==='z'?oc:cur.z,cur.m.material.color);
+    fall.push({m:om,vy:0,vr:(Math.random()-.5)*3});
+    scene.remove(cur.m);
+    cur[a]=nc;
+    if(a==='x')cur.w=overlap;else cur.d=overlap;
+    cur.m=mkMesh(cur.w,cur.d,cur.x,cur.y,cur.z,colorFor(stack.length));
+  }else{
+    cur.m.position[a]=tc;
+  }
+  stack.push(cur);
+  score++;S.textContent=score;
+  spawn();
+}
+function gameover(){
+  run=false;
+  fall.push({m:cur.m,vy:0,vr:1});
+  if(score>best){best=score;try{localStorage.setItem('st_best',best)}catch(e){}}
+  T.textContent='Tour de '+score+' étages';
+  M.textContent='Record : '+best;
+  B.textContent='Rejouer';
+  setTimeout(()=>{ui.style.display='flex'},500);
+}
+function update(dt){
+  if(run){
+    const sp=Math.min(7,3+score*.08);
+    pos+=dir*sp*dt;
+    if(pos>5){pos=5;dir=-1}
+    if(pos<-5){pos=-5;dir=1}
+    cur[axis]=pos;cur.m.position[axis]=pos;
+  }
+  for(const f of fall){f.vy-=25*dt;f.m.position.y+=f.vy*dt;f.m.rotation.z+=f.vr*dt}
+  fall=fall.filter(f=>{if(f.m.position.y<camY-25){scene.remove(f.m);return false}return true});
+  const ty=stack.length*BH-2;
+  camY+=(ty-camY)*Math.min(1,dt*4);
+  cam.position.set(10,camY+10,10);
+  cam.lookAt(0,camY,0);
+}
+function act(){
+  if(run)place();
+}
+function begin(){ui.style.display='none';reset()}
+R.domElement.addEventListener('pointerdown',act);
+addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='Enter'){
+    if(ui.style.display!=='none')begin();else act();
+  }
+});
+B.onclick=begin;
+reset();run=false;
+let last=performance.now();
+function loop(n){
+  const dt=Math.min(.05,(n-last)/1000);last=n;
+  update(dt);R.render(scene,cam);requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script></body></html>
