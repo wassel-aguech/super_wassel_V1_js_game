@@ -1,0 +1,10 @@
+# Sources brutes et captures de test
+covers/_raw/
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs et fichiers temporaires
+*.log
