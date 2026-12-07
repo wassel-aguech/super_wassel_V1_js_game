@@ -1,16 +1,873 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Super Wassel – 42 jeux gratuits en ligne</title>
-  <meta name="description" content="Portail des 42 jeux gratuits Super Wassel, en 2D et 3D, jouables directement dans le navigateur.">
-  <link rel="canonical" href="home.html">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <meta http-equiv="refresh" content="0; url=home.html">
-  <script>location.replace('home.html' + location.hash);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Super Wassel – 42 jeux gratuits en ligne 2D et 3D</title>
+<meta name="description" content="42 jeux gratuits 2D et 3D à jouer dans ton navigateur : action, course, aventure, arcade, puzzle, sport, survie, guerre, stratégie et casino. Sans installation ni compte.">
+<meta name="theme-color" content="#050816">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://superwassel.live/">
+<meta property="og:title" content="Super Wassel – 42 jeux gratuits en ligne">
+<meta property="og:description" content="Action, course, aventure, arcade, puzzle et plus encore. 42 jeux jouables immédiatement, sans installation.">
+<meta property="og:image" content="https://superwassel.live/hero.jpg">
+<link rel="canonical" href="https://superwassel.live/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="hero.jpg" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816; --bg2:#0a1030; --panel:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
+  --text:#eef3ff; --muted:#9fb0d6; --cyan:#22d3ee; --violet:#8b5cf6; --pink:#ff3d6e; --gold:#ffc21a;
+  --display:Orbitron,"Sora",system-ui,sans-serif; --body:Sora,system-ui,sans-serif;
+  --pad:clamp(16px,4.5vw,64px); --max:1400px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px;color-scheme:dark;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--body);overflow-x:hidden;
+  padding-bottom:env(safe-area-inset-bottom,0)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;top:10px;left:10px;z-index:200;padding:10px 16px;border-radius:10px;background:var(--cyan);color:#050816;font-weight:700;transform:translateY(-160%);transition:transform .2s}
+.skip:focus{transform:none}
+
+/* fond */
+.bg-fx{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(60vw 50vh at 88% 6%,rgba(139,92,246,.20),transparent 62%),
+  radial-gradient(48vw 45vh at 4% 42%,rgba(34,211,238,.12),transparent 62%),
+  radial-gradient(50vw 40vh at 60% 100%,rgba(255,61,110,.08),transparent 65%),var(--bg)}
+.bg-fx::after{content:"";position:absolute;inset:0;opacity:.34;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 24%,#000 15%,transparent 72%);
+  animation:gridmove 22s linear infinite}
+@keyframes gridmove{to{background-position:56px 56px}}
+
+/* navigation */
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;border-bottom:1px solid transparent;transition:background .25s,border-color .25s,backdrop-filter .25s}
+.nav.scrolled{background:rgba(5,8,22,.82);border-color:var(--line);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.nav-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px var(--pad);padding-top:calc(12px + env(safe-area-inset-top,0))}
+.logo{font:900 19px var(--display);letter-spacing:.06em;display:flex;align-items:center;gap:10px;flex:none}
+.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#050816;font-size:19px;box-shadow:0 0 24px rgba(34,211,238,.45)}
+.logo span{background:linear-gradient(90deg,#fff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav nav{display:flex;gap:2px;margin-left:auto}
+.nav nav a{padding:8px 13px;border-radius:999px;font-size:14px;color:var(--muted);transition:.2s}
+.nav nav a:hover{color:#fff;background:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 24px;border-radius:14px;font:700 15px var(--body);border:1px solid var(--line);
+  background:var(--panel);color:#fff;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{border:0;background:linear-gradient(110deg,var(--cyan),var(--violet),var(--pink),var(--violet),var(--cyan));background-size:200% 100%;
+  box-shadow:0 12px 34px rgba(139,92,246,.42);animation:shine 5s linear infinite}
+.btn.primary:hover{box-shadow:0 16px 44px rgba(34,211,238,.45)}
+.btn.ghost{background:rgba(255,255,255,.045)}
+.btn.ghost:hover{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.08)}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:10px}
+@keyframes shine{to{background-position:200% 0}}
+.nav-cta{padding:9px 18px;font-size:14px}
+
+/* recherche */
+.search{position:relative;flex:1 1 auto;max-width:390px}
+.search input{width:100%;padding:10px 42px 10px 40px;border-radius:999px;border:1px solid var(--line);background:rgba(8,13,34,.72);color:#fff;font:400 14px var(--body);transition:.2s}
+.search input::placeholder{color:#7d8db4}
+.search input:focus{outline:0;border-color:var(--cyan);background:rgba(5,8,22,.96);box-shadow:0 0 0 4px rgba(34,211,238,.14)}
+.search .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 11px var(--body);padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.search input:focus~kbd{display:none}
+.sres{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:90;border-radius:18px;border:1px solid var(--line);background:rgba(8,13,34,.98);
+  backdrop-filter:blur(18px);padding:8px;display:grid;gap:2px;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:min(70vh,480px);overflow:auto}
+.sres-label{margin:8px 10px 4px;font:700 10px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#6f80a8}
+.sres a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;padding:8px 10px;border-radius:11px;font-size:14px}
+.sres a:hover,.sres a:focus-visible{background:rgba(255,255,255,.08)}
+.sres img{width:54px;height:34px;object-fit:cover;border-radius:7px;background:#0a1030}
+.sres .sres-dot{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(135deg,var(--c1,#22d3ee),var(--c2,#8b5cf6));font-size:16px}
+.sres small{color:var(--muted);font-size:11px;white-space:nowrap}
+.sres-empty{margin:0;padding:14px;color:var(--muted);font-size:14px}
+
+/* hero */
+.hero{position:relative;max-width:1440px;margin:0 auto;padding:clamp(116px,15vh,166px) var(--pad) clamp(42px,6vw,76px);
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,66px);align-items:center}
+.hero-copy{display:grid;gap:18px;justify-items:start;min-width:0}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;width:fit-content;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(5,8,22,.55);backdrop-filter:blur(10px);font-size:13px;color:#c3d0ec}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:ping 1.8s infinite}
+@keyframes ping{to{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+h1{margin:0;font:900 clamp(34px,4.7vw,64px)/1.04 var(--display);letter-spacing:.005em;max-width:17ch;text-wrap:balance;text-shadow:0 4px 34px rgba(0,0,0,.5)}
+h1 em{font-style:normal;background:linear-gradient(90deg,#67e8f9,#c4b5fd,#f9a8d4,#c4b5fd,#67e8f9);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.lead{margin:0;max-width:54ch;color:#c5d3ef;font-size:clamp(15px,1.35vw,18px)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:2px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.stat{padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.stat b{display:block;font:800 24px/1.1 var(--display);background:linear-gradient(90deg,#fff,#7de3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--muted)}
+.hero-stage{position:relative;min-width:0;isolation:isolate}
+.hero-stage::before{content:"";position:absolute;inset:8% -6% -8% 6%;z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(34,211,238,.28),rgba(139,92,246,.22) 45%,transparent 72%);filter:blur(38px)}
+.hero-frame{position:relative;display:block;aspect-ratio:16/9;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.2);background:#0a1030;
+  box-shadow:0 34px 80px -18px rgba(0,0,0,.8),0 0 0 1px rgba(34,211,238,.15) inset;transform:rotate(-.7deg);transition:transform .35s,box-shadow .35s}
+.hero-frame:hover,.hero-frame:focus-visible{transform:rotate(0) scale(1.012);box-shadow:0 40px 90px -16px rgba(0,0,0,.85),0 0 42px rgba(34,211,238,.22)}
+.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:center}
+.hero-frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(5,8,22,.82) 0%,rgba(5,8,22,.12) 32%,transparent 55%)}
+.hero-tag{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:rgba(5,8,22,.7);border:1px solid rgba(52,211,153,.45);color:#6ee7b7;font:700 11px var(--display);letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(8px)}
+.hero-tag i{width:7px;height:7px;border-radius:50%;background:#34d399;animation:ping 1.8s infinite}
+.hero-cap{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;
+  background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px)}
+.hero-cap-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#050816;font:900 19px var(--display)}
+.hero-cap strong{display:block;font:800 15px var(--display);line-height:1.2}
+.hero-cap small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.hero-go{margin-left:auto;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.5);color:#a5f3fc;font-size:13px}
+.hero-frame:hover .hero-go{background:var(--cyan);color:#050816}
+
+/* marquee */
+.marquee{overflow:hidden;border-block:1px solid var(--line);background:rgba(255,255,255,.028);padding:13px 0;white-space:nowrap;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:inline-flex;align-items:center;gap:0;animation:mq 42s linear infinite;will-change:transform}
+.track span{font:700 13px var(--display);letter-spacing:.16em;text-transform:uppercase;color:#a9b8da;padding:0 22px}
+.track i{font-style:normal;color:var(--cyan);opacity:.7}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:clamp(50px,7vw,92px) var(--pad);max-width:var(--max);margin:0 auto;scroll-margin-top:84px}
+#rows{padding-block:0}
+.kicker{font:700 11px var(--display);letter-spacing:.3em;color:var(--cyan);text-transform:uppercase}
+h2{margin:8px 0 10px;font:800 clamp(25px,3.4vw,42px)/1.14 var(--display);text-wrap:balance}
+.sub{margin:0;color:var(--muted);max-width:62ch;font-size:15px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}
+.sec-head .sub{max-width:56ch}
+.sec-link{flex:none;font-size:13.5px;font-weight:600;color:#a5f3fc;padding:8px 0}
+.sec-link:hover{color:#fff}
+
+/* catégories */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{--c1:#22d3ee;--c2:#8b5cf6;position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;
+  text-align:left;padding:14px 15px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(155deg,rgba(255,255,255,.065),rgba(255,255,255,.018));overflow:hidden;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s}
+.cat::before{content:"";position:absolute;inset:-60% -30% auto auto;width:75%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));filter:blur(34px);opacity:.22;transition:.3s;pointer-events:none}
+.cat:hover{transform:translateY(-3px);border-color:var(--c1);box-shadow:0 14px 34px -16px var(--c1)}
+.cat:hover::before{opacity:.45}
+.cat-ico{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2));font-size:19px;box-shadow:0 6px 16px -6px var(--c1)}
+.cat-txt{position:relative;min-width:0}
+.cat-txt strong{display:block;font:800 15px var(--display);line-height:1.25}
+.cat-txt small{display:block;color:var(--muted);font-size:11.5px;line-height:1.4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat em{position:relative;font-style:normal;font:700 11px var(--display);color:var(--c1);padding:4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c1) 35%,transparent);background:color-mix(in srgb,var(--c1) 10%,transparent);white-space:nowrap}
+.cat em span{display:inline;font-weight:600;font-size:10px;opacity:.85}
+
+/* à la une */
+.feature-layout{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
+.feature-main{display:grid;grid-template-columns:1.32fr 1fr;border-radius:24px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(145deg,rgba(34,211,238,.12),rgba(139,92,246,.14) 58%,rgba(255,61,110,.09));min-height:0}
+.feature-media{position:relative;overflow:hidden;aspect-ratio:16/10;min-height:0;background:#0a1030}
+.feature-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s}
+.feature-main:hover .feature-media img{transform:scale(1.035)}
+.feature-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(5,8,22,0) 55%,rgba(7,11,30,.45))}
+.feature-copy{padding:clamp(22px,2.8vw,38px);display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative}
+.pill{display:inline-flex;width:fit-content;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--gold));color:#050816;font:800 10px var(--display);letter-spacing:.14em;text-transform:uppercase}
+.feature-copy h3{margin:0;font:900 clamp(25px,2.6vw,36px)/1.1 var(--display)}
+.feature-copy p{margin:0;color:#c5d3ef;font-size:14.5px;max-width:42ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips i{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:#cfdbf6;background:rgba(255,255,255,.035)}
+.feature-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.feature-side{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:12px;padding:9px;border-radius:15px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);transition:transform .2s,border-color .2s,background .2s;min-height:0}
+.mini:hover{transform:translateX(3px);border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.07)}
+.mini img{width:118px;height:72px;object-fit:cover;border-radius:9px;background:#0a1030}
+.mini small{display:block;font:700 9.5px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px}
+.mini strong{display:block;font:800 13.5px/1.25 var(--display)}
+.mini .mini-go{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);color:#a5f3fc;font-size:11px;margin-right:2px}
+
+/* rails */
+#rows .row{margin-bottom:26px}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.row-head h3{margin:0;font:800 clamp(17px,1.9vw,22px) var(--display)}
+.row-link{background:none;border:0;cursor:pointer;font-size:13px;font-weight:600;color:#a5f3fc;padding:6px 0;transition:color .2s}
+.row-link:hover{color:#fff}
+.rail-wrap{position:relative}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:none;scroll-behavior:smooth}
+.rail::-webkit-scrollbar{display:none}
+.rail:focus-visible{outline-offset:-2px}
+.rail .game{flex:0 0 clamp(210px,22vw,242px);scroll-snap-align:start;border-radius:16px}
+.rail .game-body{padding:10px 12px 12px}
+.rail .game h3{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .game p,.rail .game .chips{display:none}
+.rail-btn{position:absolute;top:38%;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(8,13,34,.94);
+  color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,background .2s,transform .2s;backdrop-filter:blur(8px)}
+.rail-btn.l{left:-16px}.rail-btn.r{right:-16px}
+.rail-wrap:hover .rail-btn,.rail-btn:focus-visible{opacity:1;pointer-events:auto}
+.rail-btn:hover{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#050816;transform:scale(1.05)}
+.rail-btn:disabled{opacity:.22!important;pointer-events:none}
+
+/* carte jeu */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(246px,1fr));gap:16px}
+.game{--c1:#22d3ee;--c2:#8b5cf6;position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.02));transition:transform .22s,border-color .22s,box-shadow .22s}
+.game:hover{transform:translateY(-4px);border-color:var(--c1);box-shadow:0 20px 44px -18px var(--c1),0 0 0 1px color-mix(in srgb,var(--c1) 45%,transparent) inset}
+.game:focus-within{outline:2px solid var(--cyan);outline-offset:3px}
+.game-art{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a1030}
+.game-art img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.game:hover .game-art img{transform:scale(1.055)}
+.game-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(5,8,22,.55),transparent 42%)}
+.badge{position:absolute;top:9px;left:9px;z-index:3;font:800 9.5px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:999px;
+  background:rgba(5,8,22,.7);border:1px solid rgba(125,227,255,.4);color:#a5f3fc;backdrop-filter:blur(8px)}
+.fav{position:absolute;top:8px;right:8px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  background:rgba(5,8,22,.62);color:#e6eeff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);transition:.2s;opacity:.85}
+.fav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fav:hover{background:rgba(255,61,110,.2);border-color:rgba(255,61,110,.6);transform:scale(1.08);opacity:1}
+.fav.is-on{color:var(--pink);border-color:rgba(255,61,110,.55);opacity:1}
+.fav.is-on svg{fill:currentColor}
+.play{position:absolute;left:50%;top:50%;z-index:4;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(5,8,22,.7);border:1px solid rgba(255,255,255,.45);color:#fff;backdrop-filter:blur(8px);opacity:0;transform:scale(.82);transition:.25s;pointer-events:none}
+.play svg{width:19px;height:19px;fill:currentColor;margin-left:2px}
+.game:hover .play,.game:focus-within .play{opacity:1;transform:scale(1)}
+.game-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:5px}
+.game h3{margin:0;font:800 15.5px/1.3 var(--display);letter-spacing:.005em}
+.game p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}
+.game .chips{margin-top:3px}
+.game .chips i{font-size:9.5px;padding:2px 7px}
+.hit{position:absolute;inset:0;z-index:2;border-radius:inherit}
+.hit:focus{outline:none}
+.card-in{animation:cardIn .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*16ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+
+/* jeux / filtres */
+.games-toolbar{display:flex;flex-direction:column;gap:12px;margin:22px 0 20px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:3px 2px 6px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex:none;display:inline-flex;align-items:center;gap:5px;font:600 12.5px var(--body);color:var(--muted);padding:7px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(10,16,48,.72);cursor:pointer;transition:.2s;white-space:nowrap}
+.fbtn b{font-size:10px;padding:1px 5px;border-radius:99px;background:rgba(255,255,255,.1);color:#c7d4ef}
+.fbtn:hover{color:#fff;border-color:rgba(34,211,238,.6)}
+.fbtn.is-on{color:#050816;border-color:transparent;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 6px 22px rgba(34,211,238,.3)}
+.fbtn.is-on b{background:rgba(5,8,22,.22);color:#050816}
+.games-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#resultCount{font-size:13.5px;color:var(--muted)}
+#resultCount b{color:#fff}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sort{appearance:none;color:var(--muted);padding:8px 32px 8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(10,16,48,.72);
+  font:600 13px var(--body);cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#93a4c9 50%),linear-gradient(135deg,#93a4c9 50%,transparent 50%);
+  background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.sort:hover{border-color:rgba(34,211,238,.6);color:#fff}
+.sort option{background:#0a1030;color:#fff}
+.empty{text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:20px;background:rgba(255,255,255,.025);margin-top:8px}
+.empty .big{font-size:38px;line-height:1}
+.empty h3{margin:12px 0 6px;font:800 21px var(--display)}
+.empty p{margin:0 0 18px;color:var(--muted);font-size:14px}
+
+/* avantages */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.perk{padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.perk span{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;font-size:21px;background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(139,92,246,.24));margin-bottom:12px}
+.perk h3{margin:0 0 5px;font:800 14.5px var(--display)}
+.perk p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+
+/* footer */
+footer{border-top:1px solid var(--line);background:rgba(5,8,22,.55);padding:34px var(--pad) calc(34px + env(safe-area-inset-bottom,0))}
+.foot-inner{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.foot-brand{display:flex;align-items:center;gap:10px}
+.foot-brand b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#050816;font:900 16px var(--display)}
+.foot-brand small{display:block;font-size:11.5px;color:#7d8db4}
+footer nav{display:flex;flex-wrap:wrap;gap:16px}
+footer a:hover{color:#fff}
+.copy{font-size:12px;color:#7d8db4;width:100%;border-top:1px solid rgba(255,255,255,.07);padding-top:16px}
+
+/* apparition */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.no-js .rv{opacity:1;transform:none}
+
+@media(max-width:1100px){
+  .nav nav{display:none}
+  .search{max-width:none;margin-left:auto}
+  .nav-cta{margin-left:0}
+  .cats{grid-template-columns:repeat(3,1fr)}
+  .perks{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:112px;gap:30px}
+  .hero-copy{justify-items:start}
+  .hero-stage{max-width:720px;width:100%}
+  .feature-main{grid-template-columns:1fr}
+  .feature-side{grid-template-columns:repeat(2,1fr)}
+  .feature-media{aspect-ratio:16/9}
+  .feature-media::after{background:linear-gradient(to top,rgba(5,8,22,.5),transparent 45%)}
+  .feature-copy{padding-top:22px}
+}
+@media(max-width:700px){
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .cat small{display:none}
+  .filters{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+  .feature-side{grid-template-columns:1fr}
+  .mini img{width:86px;height:54px}
+  .mini{grid-template-columns:86px 1fr auto}
+  .rail-btn{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .perks{grid-template-columns:1fr}
+  h1{max-width:20ch}
+}
+@media(max-width:640px){
+  .nav-inner{flex-wrap:wrap;gap:9px;padding-block:9px}
+  .logo span{display:none}
+  .search{order:4;flex:1 0 100%;max-width:none}
+  .nav nav{display:none}
+  .nav-cta{margin-left:auto;padding:9px 16px}
+  html{scroll-padding-top:126px}
+  .hero{padding-top:136px}
+  .hero-frame{border-radius:18px}
+  .hero-tag{display:none}
+  .hero-cap{left:10px;right:10px;bottom:10px;padding:8px 9px;gap:9px}
+  .hero-cap-ico{width:32px;height:32px;font-size:16px}
+  .hero-cap strong{font-size:13px}
+  .hero-cap small{font-size:10.5px}
+  .hero-go{width:30px;height:30px}
+  .hero-tag{top:10px;right:10px;font-size:9.5px}
+  .stats{gap:7px}
+  .stat{padding:8px 13px}
+  .stat b{font-size:20px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:10px}
+  section{padding-block:44px}
+  #rows{padding-block:0}
+  .games-meta{align-items:flex-start;flex-direction:column;gap:8px}
+  .tools{width:100%;justify-content:space-between}
+}
+@media(max-width:400px){
+  .cats{grid-template-columns:1fr}
+  .cat small{display:block}
+  .grid{grid-template-columns:1fr}
+}
+@media(hover:none){
+  .fav{opacity:1}
+  .play{display:none}
+  .search kbd{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  .track{animation:none}
+}
+</style>
 </head>
-<body>
-  <p>Redirection vers <a href="home.html">l'accueil Super Wassel</a>.</p>
+<body class="no-js">
+<a class="skip" href="#jeux">Aller aux jeux</a>
+<div class="bg-fx" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#accueil" aria-label="Super Wassel, accueil"><b>W</b><span>SUPER WASSEL</span></a>
+    <div class="search" id="search">
+      <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres" aria-expanded="false">
+      <kbd>/</kbd>
+      <div class="sres" id="sres" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    <nav aria-label="Navigation principale">
+      <a href="#categories">Catégories</a>
+      <a href="#une">À la une</a>
+      <a href="#jeux">Jeux</a>
+      <a href="#apropos">À propos</a>
+    </nav>
+    <a class="btn primary nav-cta" href="#jeux">Jouer</a>
+  </div>
+</header>
+
+<main id="accueil">
+  <section class="hero" aria-label="Présentation">
+    <div class="hero-copy">
+      <span class="eyebrow rv"><i></i> La collection Super Wassel</span>
+      <h1 class="rv" style="--d:.06s">Des jeux gratuits, <em>prêts à jouer</em>.</h1>
+      <p class="lead rv" style="--d:.12s">42 jeux 2D et 3D à lancer en un clic : action, course, aventure, arcade, puzzle et plus encore. Aucune installation, aucun compte.</p>
+      <div class="cta rv" style="--d:.18s">
+        <a class="btn primary" href="#jeux">▶ Découvrir les jeux</a>
+        <a class="btn ghost" href="#categories">Explorer les catégories</a>
+      </div>
+      <div class="stats rv" style="--d:.24s" aria-label="Chiffres clés">
+        <div class="stat"><b id="statGames" data-count="0">0</b><span>Jeux jouables</span></div>
+        <div class="stat"><b id="statCats" data-count="0">0</b><span>Catégories</span></div>
+        <div class="stat"><b>Zéro</b><span>Installation</span></div>
+      </div>
+    </div>
+    <div class="hero-stage rv" style="--d:.15s">
+      <a class="hero-frame" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel" aria-label="Jouer à Super Wassel">
+        <img src="hero.jpg" alt="Super Wassel, jeu de plateforme 2D : personnage, pièces, tortue et château" width="1672" height="941" fetchpriority="high">
+        <span class="hero-tag"><i></i> Jouable maintenant</span>
+        <span class="hero-cap">
+          <span class="hero-cap-ico" aria-hidden="true">W</span>
+          <span><strong>Super Wassel</strong><small>Plateforme 2D · Le jeu à la une</small></span>
+          <span class="hero-go" aria-hidden="true">▶</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+
+  <section id="categories">
+    <div class="sec-head">
+      <div><span class="kicker">Univers</span><h2>Explore par catégorie</h2><p class="sub">Douze familles de jeux, 42 titres jouables immédiatement. Un clic filtre la collection.</p></div>
+      <a class="sec-link" href="#jeux">Voir tous les jeux <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="cats" id="catGrid"></div>
+  </section>
+
+  <section id="une">
+    <div class="sec-head">
+      <div><span class="kicker">Sélection</span><h2>À la une</h2><p class="sub">Le jeu maison et trois coups de cœur à découvrir sans attendre.</p></div>
+    </div>
+    <div class="feature-layout">
+      <article class="feature-main">
+        <div class="feature-media"><img src="hero.jpg" alt="Super Wassel en pleine action sur une plateforme" width="1672" height="941" loading="lazy" decoding="async"></div>
+        <div class="feature-copy">
+          <span class="pill">Le jeu à la une</span>
+          <h3>Super Wassel</h3>
+          <p>La plateforme rétro maison : cinq niveaux, des sauts millimétrés, un dash et un pistolet pour venir à bout des ennemis.</p>
+          <div class="chips"><i>2D</i><i>Plateforme</i><i>Aventure</i><i>Arcade</i></div>
+          <div class="feature-actions">
+            <a class="btn primary" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel">▶ Jouer maintenant</a>
+            <a class="btn ghost" href="#jeux" data-cat="2D">Voir les jeux 2D</a>
+          </div>
+        </div>
+      </article>
+      <div class="feature-side" id="featureSide"></div>
+    </div>
+  </section>
+
+  <section id="rows" aria-label="Sélections de jeux"></section>
+
+  <section id="jeux">
+    <div class="sec-head">
+      <div><span class="kicker">Collection complète</span><h2>Tous les jeux</h2><p class="sub">Filtre par catégorie ou cherche un titre. Chaque carte ouvre le jeu directement.</p></div>
+    </div>
+    <div class="games-toolbar">
+      <div class="filters" id="filterBar" role="toolbar" aria-label="Filtrer par catégorie"></div>
+      <div class="games-meta">
+        <p id="resultCount" aria-live="polite">42 jeux</p>
+        <div class="tools">
+          <button class="btn ghost small" type="button" id="random">🎲 Au hasard</button>
+          <select class="sort" id="sort" aria-label="Trier les jeux">
+            <option value="default">Sélection</option>
+            <option value="az">A à Z</option>
+            <option value="za">Z à A</option>
+            <option value="cat">Par catégorie</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <div class="big" aria-hidden="true">🔍</div>
+      <h3>Aucun jeu trouvé</h3>
+      <p>Essaie un autre mot-clé ou réinitialise les filtres.</p>
+      <button class="btn" type="button" id="reset">Réinitialiser les filtres</button>
+    </div>
+    <noscript><p class="sub" style="margin-top:20px">Active JavaScript pour afficher les 42 jeux et utiliser les filtres.</p></noscript>
+  </section>
+
+  <section id="apropos">
+    <div class="sec-head">
+      <div><span class="kicker">Pourquoi Super Wassel</span><h2>Des jeux gratuits, sans friction</h2><p class="sub">Pas d'installation, pas d'inscription. Ouvre un jeu, appuie sur Jouer, c'est parti.</p></div>
+    </div>
+    <div class="perks">
+      <div class="perk"><span aria-hidden="true">⚡</span><h3>Un clic et ça joue</h3><p>Chaque titre se lance directement dans le navigateur, sans téléchargement.</p></div>
+      <div class="perk" style="--d:.07s"><span aria-hidden="true">📱</span><h3>Sur ordinateur et mobile</h3><p>Les jeux s'ouvrent sur ordinateur, tablette et téléphone. Les commandes varient selon le titre : clavier, souris ou tactile.</p></div>
+      <div class="perk" style="--d:.14s"><span aria-hidden="true">🎁</span><h3>Gratuit, sans compte</h3><p>Aucune inscription, aucun paiement. Tu ouvres, tu joues.</p></div>
+      <div class="perk" style="--d:.21s"><span aria-hidden="true">🚀</span><h3>42 jeux, 12 univers</h3><p>Action, course, aventure, arcade, puzzle, casino et bien plus.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-brand"><b>W</b><span><strong>SUPER WASSEL</strong><small>Jeux gratuits 2D et 3D dans le navigateur.</small></span></div>
+    <nav aria-label="Pied de page">
+      <a href="#categories">Catégories</a>
+      <a href="#jeux">Jeux</a>
+      <a href="#apropos">À propos</a>
+      <a href="#accueil">Haut de page ↑</a>
+    </nav>
+    <p class="copy">© <span id="year">2026</span> Super Wassel. Tous droits réservés.</p>
+  </div>
+</footer>
+
+<script src="games-data.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const G = Array.isArray(window.SW_GAMES) ? window.SW_GAMES : [];
+  const C = Array.isArray(window.SW_CATEGORIES) ? window.SW_CATEGORIES : [];
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const href = f => String(f).split('/').map(encodeURIComponent).join('/');
+  const coverOf = g => g.cover || `covers/${g.slug}.jpg`;
+  const bySlug = new Map(G.map(g => [g.slug, g]));
+  const fmtOf = g => g.cats.includes('2D') && g.cats.includes('3D') ? '2D · 3D' : g.cats.includes('3D') ? '3D' : '2D';
+  const plural = (n, word = 'jeu') => `${n} ${word}${n > 1 ? 'x' : ''}`;
+
+  const store = {
+    get(k) { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const FAV_KEY = 'sw:favs:v1';
+  const RECENT_KEY = 'sw:recent:v1';
+  const favs = new Set(store.get(FAV_KEY));
+
+  document.body.classList.remove('no-js');
+  $('#year').textContent = new Date().getFullYear();
+
+  /* ---------- recherche ---------- */
+  const qInput = $('#q');
+  const sres = $('#sres');
+
+  function renderSuggestions() {
+    const raw = qInput.value.trim();
+    const q = norm(raw);
+    if (!q) { sres.hidden = true; sres.innerHTML = ''; qInput.setAttribute('aria-expanded', 'false'); return; }
+    const catHits = C.filter(c => norm(c.name + ' ' + c.desc).includes(q)).slice(0, 3);
+    const gameHits = G.filter(g => norm(`${g.title} ${g.desc} ${g.cats.join(' ')}`).includes(q)).slice(0, 6);
+    let html = '';
+    if (catHits.length) {
+      html += '<p class="sres-label">Catégories</p>';
+      html += catHits.map(c => `<a href="#jeux" data-cat="${esc(c.name)}"><span class="sres-dot" style="--c1:${c.c1};--c2:${c.c2}" aria-hidden="true">${c.icon}</span><span>${esc(c.name)}</span><small>${plural(G.filter(g => g.cats.includes(c.name)).length)}</small></a>`).join('');
+    }
+    if (gameHits.length) {
+      html += '<p class="sres-label">Jeux</p>';
+      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" alt="" width="54" height="34" loading="lazy"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
+    }
+    if (!html) html = `<p class="sres-empty">Aucun résultat pour « ${esc(raw)} ».</p>`;
+    sres.innerHTML = html;
+    sres.hidden = false;
+    qInput.setAttribute('aria-expanded', 'true');
+  }
+
+  qInput.addEventListener('input', () => {
+    state.q = qInput.value.trim();
+    applyFilters(false);
+    renderSuggestions();
+  });
+  qInput.addEventListener('focus', () => { if (qInput.value.trim()) renderSuggestions(); });
+  qInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (qInput.value) {
+        qInput.value = '';
+        state.q = '';
+        applyFilters(false);
+        renderSuggestions();
+      } else {
+        qInput.blur();
+      }
+      sres.hidden = true;
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sres.hidden = true;
+      qInput.blur();
+      $('#jeux').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#search')) {
+      sres.hidden = true;
+      qInput.setAttribute('aria-expanded', 'false');
+    }
+  });
+  addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      qInput.focus();
+    }
+  });
+
+  /* ---------- catégories ---------- */
+  $('#catGrid').innerHTML = C.map(c => {
+    const n = G.filter(g => g.cats.includes(c.name)).length;
+    return `<button class="cat" type="button" data-cat="${esc(c.name)}" style="--c1:${c.c1};--c2:${c.c2}" aria-label="${n > 1 ? 'Voir les ' + plural(n) : 'Voir le jeu'} de la catégorie ${esc(c.name)}">
+      <span class="cat-ico" aria-hidden="true">${c.icon}</span>
+      <span class="cat-txt"><strong>${esc(c.name)}</strong><small>${esc(c.desc)}</small></span>
+      <em>${n}<span> ${n > 1 ? 'jeux' : 'jeu'}</span></em>
+    </button>`;
+  }).join('');
+
+  /* ---------- marquee ---------- */
+  const mq = C.map(c => `<span>${c.icon} ${esc(c.name)}</span><i>◆</i>`).join('');
+  $('#track').innerHTML = mq + mq;
+
+  /* ---------- cartes ---------- */
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+  function cardHTML(g) {
+    return `<article class="game" data-slug="${esc(g.slug)}" style="--c1:${g.c1};--c2:${g.c2}">
+      <div class="game-art">
+        <img src="${esc(coverOf(g))}" alt="Aperçu de ${esc(g.title)}" width="800" height="500" loading="lazy" decoding="async">
+        <span class="game-shade" aria-hidden="true"></span>
+        <span class="badge">${fmtOf(g)}</span>
+        <button class="fav" type="button" data-slug="${esc(g.slug)}" aria-pressed="false" aria-label="Ajouter ${esc(g.title)} aux favoris">${HEART}</button>
+        <span class="play" aria-hidden="true">${PLAY}</span>
+      </div>
+      <div class="game-body">
+        <h3>${esc(g.title)}</h3>
+        <p>${esc(g.desc)}</p>
+        <div class="chips">${g.cats.map(c => `<i>${esc(c)}</i>`).join('')}</div>
+      </div>
+      <a class="hit" href="${href(g.file)}" data-slug="${esc(g.slug)}" aria-label="Jouer à ${esc(g.title)}"></a>
+    </article>`;
+  }
+
+  function makeCard(g) {
+    const t = document.createElement('template');
+    t.innerHTML = cardHTML(g).trim();
+    return t.content.firstElementChild;
+  }
+
+  function syncFavButton(btn) {
+    const slug = btn.dataset.slug;
+    const g = bySlug.get(slug);
+    const on = favs.has(slug);
+    btn.classList.toggle('is-on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', `${on ? 'Retirer' : 'Ajouter'} ${g ? g.title : 'ce jeu'} ${on ? 'des' : 'aux'} favoris`);
+  }
+
+  const grid = $('#grid');
+  const cardMap = new Map();
+  G.forEach(g => {
+    const el = makeCard(g);
+    const b = $('.fav', el);
+    if (b) syncFavButton(b);
+    cardMap.set(g.slug, el);
+    grid.append(el);
+  });
+
+  /* ---------- rails ---------- */
+  const rows = $('#rows');
+
+  function rowHTML(p) {
+    const link = p.cat ? `<button class="row-link" type="button" data-cat="${esc(p.cat)}">${esc(p.label || 'Tout voir')} <span aria-hidden="true">→</span></button>` : '';
+    return `<div class="row" data-row="${p.id}">
+      <div class="row-head"><h3>${esc(p.title)}</h3>${link}</div>
+      <div class="rail-wrap">
+        <button class="rail-btn l" type="button" aria-label="Faire défiler ${esc(p.title)} vers la gauche">‹</button>
+        <div class="rail" tabindex="0" aria-label="${esc(p.title)}">${p.list.map(cardHTML).join('')}</div>
+        <button class="rail-btn r" type="button" aria-label="Faire défiler ${esc(p.title)} vers la droite">›</button>
+      </div>
+    </div>`;
+  }
+
+  function bindRow(row) {
+    const rail = $('.rail', row);
+    const left = $('.rail-btn.l', row);
+    const right = $('.rail-btn.r', row);
+    if (!rail || !left || !right) return;
+    const step = () => Math.max(260, Math.round(rail.clientWidth * .8));
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      left.disabled = rail.scrollLeft <= 2;
+      right.disabled = rail.scrollLeft >= max - 2;
+    };
+    rail.addEventListener('scroll', update, { passive: true });
+    left.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: REDUCE ? 'auto' : 'smooth' }));
+    right.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: REDUCE ? 'auto' : 'smooth' }));
+    requestAnimationFrame(update);
+  }
+
+  function renderRows() {
+    const positions = {};
+    $$('.row', rows).forEach(r => { const rail = $('.rail', r); if (rail) positions[r.dataset.row] = rail.scrollLeft; });
+
+    const recent = store.get(RECENT_KEY).map(s => bySlug.get(s)).filter(Boolean);
+    const favorite = [...favs].map(s => bySlug.get(s)).filter(Boolean);
+    const picks = [
+      { id: 'recent', title: 'Continuer à jouer', list: recent },
+      { id: 'fav', title: 'Mes favoris', list: favorite },
+      { id: 'featured', title: 'Les incontournables', list: G.filter(g => g.featured), cat: 'all', label: 'Toute la collection' },
+      { id: 'race', title: 'Course et vitesse', list: G.filter(g => g.cats.includes('Course')), cat: 'Course' },
+      { id: 'action', title: 'Action et survie', list: G.filter(g => g.cats.includes('Action') || g.cats.includes('Survie')).slice(0, 14), cat: 'Action' },
+      { id: 'adventure', title: 'Aventure et exploration', list: G.filter(g => g.cats.includes('Aventure')), cat: 'Aventure' },
+      { id: 'chill', title: 'Détente et réflexion', list: G.filter(g => g.cats.some(c => ['Puzzle', 'Stratégie', 'Casino'].includes(c))) }
+    ].filter(p => p.list.length);
+
+    rows.innerHTML = picks.map(rowHTML).join('');
+    $$('.fav', rows).forEach(syncFavButton);
+    $$('.row', rows).forEach(row => {
+      bindRow(row);
+      const rail = $('.rail', row);
+      if (rail && positions[row.dataset.row]) rail.scrollLeft = positions[row.dataset.row];
+    });
+  }
+
+  renderRows();
+
+  /* ---------- filtres / tri ---------- */
+  const filterBar = $('#filterBar');
+  const resultCount = $('#resultCount');
+  const empty = $('#empty');
+  const sortSelect = $('#sort');
+  let state = { cat: 'all', q: '', sort: 'default' };
+
+  filterBar.innerHTML = [{ name: 'Tous', value: 'all' }, ...C.map(c => ({ name: c.name, value: c.name }))].map(item => {
+    const n = item.value === 'all' ? G.length : G.filter(g => g.cats.includes(item.value)).length;
+    return `<button class="fbtn${item.value === 'all' ? ' is-on' : ''}" type="button" data-filter="${esc(item.value)}">${esc(item.name)}<b>${n}</b></button>`;
+  }).join('');
+
+  function filtered() {
+    const q = norm(state.q);
+    let out = G.filter(g => {
+      const okCat = state.cat === 'all' || g.cats.includes(state.cat);
+      const okQ = !q || norm(`${g.title} ${g.desc} ${g.cats.join(' ')}`).includes(q);
+      return okCat && okQ;
+    });
+    if (state.sort === 'az') out = [...out].sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+    if (state.sort === 'za') out = [...out].sort((a, b) => b.title.localeCompare(a.title, 'fr'));
+    if (state.sort === 'cat') out = [...out].sort((a, b) => a.cats[0].localeCompare(b.cats[0], 'fr') || a.title.localeCompare(b.title, 'fr'));
+    return out;
+  }
+
+  function applyFilters(animate = true) {
+    const list = filtered();
+    const visible = new Set(list.map(g => g.slug));
+    const frag = document.createDocumentFragment();
+    list.forEach(g => frag.append(cardMap.get(g.slug)));
+    G.forEach(g => { if (!visible.has(g.slug)) frag.append(cardMap.get(g.slug)); });
+    grid.append(frag);
+    G.forEach(g => { cardMap.get(g.slug).hidden = !visible.has(g.slug); });
+
+    if (animate && !REDUCE) {
+      list.forEach((g, i) => {
+        const el = cardMap.get(g.slug);
+        el.classList.remove('card-in');
+        el.style.setProperty('--k', Math.min(i, 12));
+        void el.offsetWidth;
+        el.classList.add('card-in');
+      });
+    }
+
+    resultCount.innerHTML = `<b>${list.length}</b> ${list.length > 1 ? 'jeux affichés' : 'jeu affiché'}`;
+    empty.hidden = list.length > 0;
+    $$('.fbtn[data-filter]', filterBar).forEach(b => b.classList.toggle('is-on', b.dataset.filter === state.cat));
+  }
+
+  function setCategory(cat, scroll = true) {
+    state.cat = cat;
+    state.q = '';
+    qInput.value = '';
+    sres.hidden = true;
+    applyFilters(true);
+    if (scroll) $('#jeux').scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+  }
+
+  filterBar.addEventListener('click', e => {
+    const b = e.target.closest('.fbtn[data-filter]');
+    if (!b) return;
+    state.cat = b.dataset.filter;
+    applyFilters(true);
+  });
+
+  document.addEventListener('click', e => {
+    const cat = e.target.closest('[data-cat]');
+    if (!cat) return;
+    e.preventDefault();
+    setCategory(cat.dataset.cat);
+  });
+
+  sortSelect.addEventListener('change', () => { state.sort = sortSelect.value; applyFilters(true); });
+
+  $('#reset').addEventListener('click', () => {
+    state = { cat: 'all', q: '', sort: 'default' };
+    qInput.value = '';
+    sortSelect.value = 'default';
+    applyFilters(true);
+    qInput.focus();
+  });
+
+  $('#random').addEventListener('click', () => {
+    if (!G.length) return;
+    const g = G[Math.floor(Math.random() * G.length)];
+    location.href = href(g.file);
+  });
+
+  /* ---------- favoris / récents ---------- */
+  function recordRecent(slug) {
+    if (!bySlug.has(slug)) return;
+    const list = store.get(RECENT_KEY).filter(s => s !== slug);
+    list.unshift(slug);
+    store.set(RECENT_KEY, list.slice(0, 12));
+  }
+
+  document.addEventListener('click', e => {
+    const fav = e.target.closest('.fav');
+    if (fav) {
+      e.preventDefault();
+      const slug = fav.dataset.slug;
+      if (favs.has(slug)) favs.delete(slug); else favs.add(slug);
+      store.set(FAV_KEY, [...favs]);
+      $$('.fav[data-slug]').forEach(syncFavButton);
+      renderRows();
+      return;
+    }
+    const link = e.target.closest('a[data-slug]');
+    if (link) recordRecent(link.dataset.slug);
+  });
+
+  /* ---------- à la une : côté ---------- */
+  const side = $('#featureSide');
+  const sideGames = ['wassel-racer-2050', 'aether-isle-2050', 'neon-survivors'].map(s => bySlug.get(s)).filter(Boolean);
+  side.innerHTML = sideGames.map(g => `<a class="mini" href="${href(g.file)}" data-slug="${esc(g.slug)}">
+    <img src="${esc(coverOf(g))}" alt="" width="104" height="62" loading="lazy" decoding="async">
+    <span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small><strong>${esc(g.title)}</strong></span>
+    <span class="mini-go" aria-hidden="true">▶</span>
+  </a>`).join('');
+
+  /* ---------- statistiques ---------- */
+  function animateCount(el, to) {
+    el.dataset.count = to;
+    if (REDUCE || !to) { el.textContent = to; return; }
+    const start = performance.now() + 250;
+    const dur = 1100;
+    function tick(now) {
+      const p = Math.min(Math.max((now - start) / dur, 0), 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  animateCount($('#statGames'), G.length);
+  animateCount($('#statCats'), C.length);
+
+  /* ---------- apparition ---------- */
+  const io = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      }), { threshold: .1 })
+    : null;
+  function observeReveals() {
+    $$('.rv:not(.in)').forEach(el => { if (io) io.observe(el); else el.classList.add('in'); });
+  }
+  observeReveals();
+
+  /* ---------- nav + divers ---------- */
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  addEventListener('resize', () => {
+    $$('.rail').forEach(r => r.dispatchEvent(new Event('scroll')));
+  }, { passive: true });
+
+  applyFilters(false);
+})();
+</script>
 </body>
 </html>
