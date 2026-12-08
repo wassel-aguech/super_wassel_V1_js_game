@@ -366,5 +366,45 @@ window.SW_GAMES = [
     desc: "Hippodrome holographique, 5 pur-sang et 4 haies à franchir.",
     cats: ["3D", "Sport", "Course"],
     c1: "#a855f7", c2: "#fbbf24"
+  },
+  {
+    slug: "lumen-link",
+    title: "Lumen Link",
+    file: "lumen-link.html",
+    desc: "Relie les paires de lumens sur une grille néon et résous douze niveaux de puzzle.",
+    cats: ["2D", "Puzzle", "Arcade"],
+    c1: "#22d3ee", c2: "#a855f7",
+    cover: "covers/lumen-link.jpg",
+    isNew: true
+  },
+  {
+    slug: "nano-defense-2050",
+    title: "Nano Defense 2050",
+    file: "nano-defense-2050.html",
+    desc: "Place tes tourelles, améliore-les et défends le cœur nano pendant douze vagues.",
+    cats: ["2D", "Stratégie", "Action"],
+    c1: "#34d399", c2: "#22d3ee",
+    cover: "covers/nano-defense-2050.jpg",
+    isNew: true
+  },
+  {
+    slug: "neon-ascent-3d",
+    title: "Neon Ascent 3D",
+    file: "neon-ascent-3d.html",
+    desc: "Grimpe une tour néon, saute de plateforme en plateforme et collecte les noyaux d'énergie.",
+    cats: ["3D", "Arcade", "Aventure"],
+    c1: "#22d3ee", c2: "#8b5cf6",
+    cover: "covers/neon-ascent-3d.jpg",
+    isNew: true
+  },
+  {
+    slug: "cyber-hoops-3d",
+    title: "Cyber Hoops 3D",
+    file: "cyber-hoops-3d.html",
+    desc: "Marque un maximum de paniers en 60 secondes et enchaîne les séries sur un terrain néon.",
+    cats: ["3D", "Sport", "Arcade"],
+    c1: "#fb923c", c2: "#fbbf24",
+    cover: "covers/cyber-hoops-3d.jpg",
+    isNew: true
   }
 ];
