@@ -406,5 +406,55 @@ window.SW_GAMES = [
     c1: "#fb923c", c2: "#fbbf24",
     cover: "covers/cyber-hoops-3d.jpg",
     isNew: true
+  },
+  {
+    slug: "neon-2048",
+    title: "Néon 2048",
+    file: "neon-2048.html",
+    desc: "Fusionne les tuiles lumineuses jusqu'à atteindre 2048.",
+    cats: ["2D", "Puzzle"],
+    c1: "#8b5cf6", c2: "#22d3ee",
+    cover: "covers/neon-2048.jpg",
+    isNew: true
+  },
+  {
+    slug: "snake-neon",
+    title: "Snake Néon",
+    file: "snake-neon.html",
+    desc: "Le serpent classique en néon : mange, grandis, accélère.",
+    cats: ["2D", "Arcade"],
+    c1: "#22c55e", c2: "#22d3ee",
+    cover: "covers/snake-neon.jpg",
+    isNew: true
+  },
+  {
+    slug: "wassel-basket",
+    title: "Wassel Basket",
+    file: "wassel-basket.html",
+    desc: "Vise, glisse, tire : 60 secondes pour marquer un max de paniers.",
+    cats: ["2D", "Sport", "Arcade"],
+    c1: "#f97316", c2: "#ef4444",
+    cover: "covers/wassel-basket.jpg",
+    isNew: true
+  },
+  {
+    slug: "turbo-lane",
+    title: "Turbo Lane",
+    file: "turbo-lane.html",
+    desc: "Autoroute néon : esquive le trafic et pulvérise tout en nitro.",
+    cats: ["2D", "Course", "Action"],
+    c1: "#ec4899", c2: "#6366f1",
+    cover: "covers/turbo-lane.jpg",
+    isNew: true
+  },
+  {
+    slug: "casse-briques-neon",
+    title: "Casse-Briques Néon",
+    file: "casse-briques-neon.html",
+    desc: "Casse-briques néon : 8 niveaux, bonus, multi-balles et laser.",
+    cats: ["2D", "Action", "Arcade"],
+    c1: "#38bdf8", c2: "#a855f7",
+    cover: "covers/casse-briques-neon.jpg",
+    isNew: true
   }
 ];

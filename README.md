@@ -1,13 +1,13 @@
 # Super Wassel
 
-Portail de 46 jeux HTML5 gratuits, en 2D et 3D, jouables directement dans le navigateur.
+Portail de 51 jeux HTML5 gratuits, en 2D et 3D, jouables directement dans le navigateur.
 
 ## Le site
 
 - `index.html` : accueil, catalogue, catégories, recherche, filtres, favoris et jeux récents.
 - `games-data.js` : source de vérité du catalogue.
-- `covers/` : 46 covers au format 640 x 400.
-- Les pages HTML à la racine et dans `super_wassel_V1_js_game/` : les 46 jeux.
+- `covers/` : 51 covers au format 640 x 400.
+- Les pages HTML à la racine et dans `super_wassel_V1_js_game/` : les 51 jeux.
 - `super_wassel_V1_js_game/` : jeu Super Wassel.
 
 ## Nouveautés
