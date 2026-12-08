@@ -12,6 +12,7 @@
 
   var box = document.getElementById('siteOnline');
   var countEl = document.getElementById('siteOnlineCount');
+  var lblEl = box ? box.querySelector('.live-lbl') : null;
   var page = (location.pathname.split('/').pop() || 'index.html');
   var isHome = page === '' || page === 'index.html' || page === 'home.html';
   var isGame = !isHome && !!document.querySelector('.sw-home-link');
@@ -65,9 +66,10 @@
         countEl.textContent = String(online);
         if (box) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
       }
+      if (lblEl) lblEl.textContent = online > 1 ? 'joueurs connectés' : 'joueur connecté';
       if (box) {
         box.classList.remove('off');
-        var label = online + (online > 1 ? ' joueurs en ligne' : ' joueur en ligne') +
+        var label = online + (online > 1 ? ' joueurs connectés' : ' joueur connecté') +
           ', dont ' + playing + ' en jeu';
         box.title = label;
         box.setAttribute('aria-label', label);
