@@ -74,6 +74,16 @@ button{font:inherit;color:inherit}
 
 /* recherche */
 .search{position:relative;flex:1 1 auto;max-width:390px}
+.live{display:flex;align-items:center;gap:7px;flex:none;padding:7px 13px 7px 11px;border-radius:999px;border:1px solid rgba(34,197,94,.35);background:rgba(8,13,34,.72);font:500 13px var(--body);color:#c5d3ef;white-space:nowrap;cursor:default;transition:opacity .3s,border-color .3s}
+.live b{font:800 14px var(--display);color:#fff;min-width:1ch;text-align:center;font-variant-numeric:tabular-nums}
+.live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e}
+.live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:livePing 1.8s ease-out infinite}
+@keyframes livePing{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}
+.live.bump b{animation:liveBump .45s ease}
+@keyframes liveBump{40%{transform:scale(1.35);color:#86efac}}
+.live.off{opacity:.55;border-color:var(--line)}
+.live.off .live-dot{background:#64748b;box-shadow:none}.live.off .live-dot::after{display:none}
+@media(prefers-reduced-motion:reduce){.live-dot::after,.live.bump b{animation:none}}
 .search input{width:100%;padding:10px 42px 10px 40px;border-radius:999px;border:1px solid var(--line);background:rgba(8,13,34,.72);color:#fff;font:400 14px var(--body);transition:.2s}
 .search input::placeholder{color:#7d8db4}
 .search input:focus{outline:0;border-color:var(--cyan);background:rgba(5,8,22,.96);box-shadow:0 0 0 4px rgba(34,211,238,.14)}
@@ -321,7 +331,9 @@ footer a:hover{color:#fff}
   .logo b{width:32px;height:32px;font-size:17px;border-radius:10px}
   .search{order:4;flex:1 0 100%;max-width:none}
   .nav nav{display:none}
-  .nav-cta{margin-left:auto;padding:9px 16px}
+  .live{margin-left:auto;padding:6px 10px 6px 9px;font-size:12px;gap:6px}
+  .live b{font-size:13px}
+  .nav-cta{margin-left:0;padding:9px 16px}
   html{scroll-padding-top:126px}
   .hero{padding-top:136px}
   .hero-frame{border-radius:18px}
@@ -356,6 +368,7 @@ footer a:hover{color:#fff}
   .rv{opacity:1;transform:none}
   .track{animation:none}
 }
+@media(max-width:370px){.live-lbl{display:none}.live{padding:6px 9px}.logo{font-size:13.5px}.nav-cta{padding:8px 12px}}
 </style>
 </head>
 <body class="no-js">
@@ -370,6 +383,9 @@ footer a:hover{color:#fff}
       <input id="q" type="search" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres" aria-expanded="false">
       <kbd>/</kbd>
       <div class="sres" id="sres" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    <div class="live off" id="siteOnline" role="status" aria-live="polite" title="Joueurs en ligne">
+      <span class="live-dot" aria-hidden="true"></span><b id="siteOnlineCount">–</b><span class="live-lbl">en ligne</span>
     </div>
     <nav aria-label="Navigation principale">
       <a href="#categories">Catégories</a>
@@ -901,5 +917,6 @@ footer a:hover{color:#fff}
   applyFilters(false);
 })();
 </script>
+<script src="online.js" defer></script>
 </body>
 </html>

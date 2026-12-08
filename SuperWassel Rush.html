@@ -150,4 +150,5 @@ $('c').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if
 const nb=$('nit');['touchstart','mousedown'].forEach(v=>nb.addEventListener(v,e=>{e.preventDefault();key.n=true}));['touchend','mouseup','mouseleave'].forEach(v=>nb.addEventListener(v,()=>key.n=false));
 $('go').onclick=start;$('bst').textContent=best?'Meilleur score : '+best:'';hud();requestAnimationFrame(tick);
 </script>
+<script src="online.js" defer></script>
 </body></html>

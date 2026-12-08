@@ -184,4 +184,5 @@ $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Reprendre'
 addEventListener('keydown',e=>{if(e.code=='Space'){e.preventDefault();startWave()}if(e.key=='p')$('pause').click()});
 buildBg();reset();requestAnimationFrame(loop);
 </script>
+<script src="online.js" defer></script>
 </body></html>
