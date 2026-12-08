@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nano Defense 2050 – Tower defense 2D gratuit | Super Wassel</title>
+<meta name="description" content="Nano Defense 2050, un tower defense 2D gratuit : place tes tourelles, améliore-les et défends le cœur nano pendant 12 vagues.">
+<meta name="theme-color" content="#050816">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);
+  --text:#eef3ff;--muted:#9fb0d6;--cyan:#22d3ee;--mint:#34d399;--violet:#8b5cf6;--pink:#ff3d6e;--gold:#facc15;
+  --display:Orbitron,"Sora",system-ui,sans-serif;--body:Sora,system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;overflow-x:hidden}
+body{margin:0;min-height:100vh;background:
+  radial-gradient(58vw 48vh at 86% 4%,rgba(52,211,153,.14),transparent 62%),
+  radial-gradient(48vw 42vh at 4% 56%,rgba(34,211,238,.12),transparent 64%),
+  var(--bg);color:var(--text);font:400 15px/1.6 var(--body);overflow-x:hidden;padding-bottom:calc(28px + env(safe-area-inset-bottom,0))}
+button{font:inherit;color:inherit}
+img,canvas{display:block;max-width:100%}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4.6vw,58px) clamp(14px,4vw,30px) 22px;display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:18px;align-items:start}
+.game-panel,.card{border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.018));border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.game-panel{padding:clamp(14px,2.2vw,20px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:12px;flex-wrap:wrap}
+.kicker{display:inline-flex;align-items:center;gap:8px;font:700 10px var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--mint)}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+h1{margin:7px 0 6px;font:900 clamp(28px,4vw,44px)/1.05 var(--display);letter-spacing:.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#6ee7b7,#67e8f9,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:13.5px}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding-top:4px}
+.badge-row i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid rgba(110,231,183,.28);background:rgba(52,211,153,.08);color:#a7f3d0;white-space:nowrap}
+
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat{padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(5,8,22,.45);min-width:0}
+.stat span{display:block;font:700 8.5px var(--display);letter-spacing:.18em;text-transform:uppercase;color:#8fa4cc;margin-bottom:2px;white-space:nowrap}
+.stat b{display:block;font:800 18px/1.1 var(--display);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b.credits{color:#fde68a}.stat b.core{color:#6ee7b7}.stat b.wave{color:#a5f3fc}
+
+.stage{position:relative;border-radius:17px;overflow:hidden;border:1px solid rgba(110,231,183,.16);background:#071026;box-shadow:inset 0 0 80px rgba(52,211,153,.05)}
+#board{width:100%;height:auto;aspect-ratio:16/10;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;z-index:5;background:radial-gradient(ellipse at center,rgba(8,13,34,.78),rgba(4,6,16,.95));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:fade .3s ease both}
+.ov-card{width:min(450px,100%);max-height:100%;overflow:auto;text-align:center;padding:clamp(20px,4vw,32px);border-radius:22px;border:1px solid rgba(255,255,255,.17);background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));box-shadow:0 26px 80px rgba(0,0,0,.55)}
+.ov-card .eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 9.5px var(--display);letter-spacing:.24em;text-transform:uppercase;color:#6ee7b7;margin-bottom:8px}
+.ov-card .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.ov-card h2{margin:0 0 8px;font:900 clamp(26px,5vw,38px)/1.06 var(--display);background:linear-gradient(100deg,#fff,#a7f3d0,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov-card p{margin:0 auto 13px;color:#c5d3ef;font-size:13px;line-height:1.6;max-width:38ch}
+.ov-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-bottom:14px}
+.ov-chips i{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#dbeafe}
+.ov-best{display:inline-block;margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(5,8,22,.4);border:1px solid rgba(110,231,183,.2);color:#bae6fd;font-size:11.5px}
+.ov-best b{color:#fff;font:800 12px var(--display)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.toast{position:absolute;left:50%;bottom:14px;transform:translate(-50%,14px);z-index:6;padding:8px 13px;border-radius:999px;background:rgba(5,8,22,.92);border:1px solid rgba(110,231,183,.32);color:#dff7ff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 28px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.055);color:#fff;font:700 13px var(--body);cursor:pointer;transition:transform .15s,border-color .15s,background .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{border:0;background:linear-gradient(110deg,#34d399,#22d3ee);color:#041018;box-shadow:0 10px 30px -8px rgba(52,211,153,.6)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn.small{padding:8px 12px;border-radius:10px;font-size:12px}
+.btn.wide{width:100%}
+
+.side{display:grid;gap:14px}
+.card{padding:15px}
+.side-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.card h2{margin:0;font:800 13px var(--display);letter-spacing:.04em}
+.side-head small{color:#7d8db4;font-size:10.5px;text-align:right}
+.tower-shop{display:grid;gap:7px}
+.tower-card{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:9px;padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);text-align:left;cursor:pointer;transition:.15s;width:100%}
+.tower-card:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.07)}
+.tower-card.is-on{border-color:rgba(110,231,183,.75);background:rgba(52,211,153,.1);box-shadow:0 0 0 1px rgba(52,211,153,.25) inset}
+.tower-card.poor{opacity:.52}
+.tower-ico{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--tc,#22d3ee),rgba(139,92,246,.75));color:#041018;font:900 16px var(--display);box-shadow:0 4px 14px -4px var(--tc,#22d3ee)}
+.tower-txt{min-width:0}
+.tower-txt strong{display:block;font:800 12px var(--display);color:#fff;line-height:1.2}
+.tower-txt small{display:block;color:#93a4c9;font-size:10.5px;line-height:1.35;margin-top:1px}
+.tower-cost{font:800 11px var(--display);color:#fde68a;white-space:nowrap}
+
+#towerCard{border-color:rgba(34,211,238,.25)}
+.tower-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tower-detail-head h2{display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--tc,#22d3ee);box-shadow:0 0 10px var(--tc,#22d3ee)}
+.tower-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.tower-stats span{padding:6px 8px;border-radius:8px;background:rgba(5,8,22,.36);color:#9fb0d6;font-size:10.5px;display:flex;justify-content:space-between;gap:6px}
+.tower-stats b{color:#fff;font:700 10.5px var(--body);font-variant-numeric:tabular-nums}
+.tower-actions{display:grid;grid-template-columns:1fr auto;gap:7px}
+#sellBtn{background:rgba(255,61,110,.1);border-color:rgba(255,61,110,.3);color:#fecdd3}
+
+.wave-box .wave-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wave-line strong{font:800 13px var(--display);color:#a5f3fc}
+.wave-line small{color:#7d8db4;font-size:10.5px}
+#wavePreview{min-height:30px;margin:0 0 9px;padding:7px 9px;border-radius:8px;background:rgba(5,8,22,.35);color:#9fb0d6;font-size:10.5px;line-height:1.45}
+#wavePreview b{color:#fde68a}
+.wave-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+
+.how p{margin:0 0 7px;color:var(--muted);font-size:12.3px}
+.how ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.how li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;color:#c5d3ef;font-size:12.3px;line-height:1.5}
+.how li b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(52,211,153,.12);color:#a7f3d0;font:800 10px var(--display)}
+
+@media(max-width:1000px){
+  .wrap{grid-template-columns:1fr;max-width:780px}
+  .side{grid-template-columns:1fr 1fr}
+  .side .card:first-child{grid-column:1/-1}
+  .tower-shop{grid-template-columns:repeat(3,1fr)}
+  .tower-card{grid-template-columns:32px 1fr;gap:6px}
+  .tower-cost{grid-column:1/-1;justify-self:start;padding-left:38px}
+  .tower-ico{width:32px;height:32px;font-size:14px}
+}
+@media(max-width:700px){
+  .hud{grid-template-columns:1fr 1fr}
+  .side{grid-template-columns:1fr}
+  .side .card:first-child{grid-column:auto}
+  .tower-shop{grid-template-columns:1fr}
+  .tower-card{grid-template-columns:38px 1fr auto}
+  .tower-cost{grid-column:auto;padding-left:0}
+  .tower-ico{width:38px;height:38px;font-size:16px}
+}
+@media(max-width:620px){
+  .wrap{padding-top:20px}
+  .game-panel{border-radius:18px;padding:11px}
+  .topline{margin-bottom:9px}
+  .badge-row{justify-content:flex-start}
+  .stat{padding:6px 9px}
+  .stat b{font-size:15px}
+  .stat span{font-size:7.5px;letter-spacing:.14em}
+  .stage{border-radius:14px}
+  .ov-card{padding:18px 15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="index.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+<main class="wrap">
+  <section class="game-panel" aria-labelledby="gameTitle">
+    <div class="topline">
+      <div>
+        <span class="kicker"><i></i> Stratégie 2D</span>
+        <h1 id="gameTitle">Nano <em>Defense</em> 2050</h1>
+        <p class="lead">Place tes tourelles le long du circuit, améliore-les entre les vagues et protège le cœur nano des douze assauts.</p>
+      </div>
+      <div class="badge-row" aria-label="Caractéristiques"><i>Solo</i><i>12 vagues</i><i>Tower defense</i><i>Tactile</i></div>
+    </div>
+
+    <div class="hud" aria-label="Ressources">
+      <div class="stat"><span>Crédits</span><b class="credits" id="hCredits">220</b></div>
+      <div class="stat"><span>Intégrité</span><b class="core" id="hCore">20</b></div>
+      <div class="stat"><span>Vague</span><b class="wave" id="hWave">1 / 12</b></div>
+      <div class="stat"><span>Ennemis</span><b id="hEnemies">0</b></div>
+    </div>
+
+    <div class="stage">
+      <canvas id="board" width="960" height="600" aria-label="Plateau de Nano Defense 2050"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="overlay" id="overlay">
+        <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+          <span class="eyebrow" id="ovEyebrow"><i></i> Tower defense 2D</span>
+          <h2 id="ovTitle">Nano Defense 2050</h2>
+          <p id="ovText">Construis ton réseau de tourelles, gère tes crédits et défends le cœur nano pendant 12 vagues.</p>
+          <div class="ov-chips" id="ovChips"><i>2D</i><i>Stratégie</i><i>Action</i><i>12 vagues</i></div>
+          <div class="ov-best" id="ovBest">Meilleure défense : <b>vague 0</b></div>
+          <button class="btn primary wide" type="button" id="ovBtn">Démarrer la défense</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Construction et vagues">
+    <section class="card" aria-labelledby="shopTitle">
+      <div class="side-head"><h2 id="shopTitle">Tourelles</h2><small>Choisis puis clique sur une case</small></div>
+      <div class="tower-shop" id="shop"></div>
+    </section>
+
+    <section class="card" id="towerCard" hidden aria-labelledby="towerName">
+      <div class="tower-detail-head"><h2 id="towerName"><span class="dot" id="towerDot"></span><span id="towerLabel">Laser</span></h2><span class="tower-cost" id="towerLevel">Niv. 1</span></div>
+      <div class="tower-stats" id="towerStats"></div>
+      <div class="tower-actions">
+        <button class="btn" type="button" id="upgradeBtn">Améliorer</button>
+        <button class="btn" type="button" id="sellBtn">Vendre</button>
+      </div>
+    </section>
+
+    <section class="card wave-box" aria-labelledby="waveTitle">
+      <div class="side-head"><h2 id="waveTitle">Vague</h2><small id="waveState">Préparation</small></div>
+      <div class="wave-line"><strong id="waveLabel">Vague 1 / 12</strong><small id="waveCount">0 ennemi</small></div>
+      <p id="wavePreview"></p>
+      <button class="btn primary wide" type="button" id="waveBtn">Lancer la vague 1</button>
+      <div class="wave-tools">
+        <button class="btn small" type="button" id="speedBtn" aria-pressed="false">×1 Vitesse</button>
+        <button class="btn small" type="button" id="mute" aria-pressed="false">🔊 Son</button>
+      </div>
+    </section>
+
+    <section class="card how" aria-labelledby="howTitle">
+      <h2 id="howTitle">Comment jouer</h2>
+      <p>Les ennemis suivent le circuit lumineux jusqu'au cœur.</p>
+      <ul>
+        <li><b>1</b><span>Choisis une tourelle puis une case libre du plateau.</span></li>
+        <li><b>2</b><span>Clique sur une tourelle posée pour l'améliorer ou la vendre.</span></li>
+        <li><b>3</b><span>Lance chaque vague et garde au moins 1 point d'intégrité.</span></li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('board');
+  const ctx = canvas.getContext('2d');
+  const W = 960, H = 600, COLS = 16, ROWS = 10, CELL = 60;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.scale(DPR, DPR);
+
+  const store = {
+    get(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
+      catch (e) { return fallback; }
+    },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+  };
+  let bestWave = Math.max(0, Number(store.get('nano:best-wave', 0)) || 0);
+
+  const WAYPOINTS = [
+    { x: -40, y: 330 }, { x: 270, y: 330 }, { x: 270, y: 150 },
+    { x: 630, y: 150 }, { x: 630, y: 450 }, { x: 930, y: 450 }
+  ];
+  const SEGMENTS = [];
+  let PATH_LENGTH = 0;
+  for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+    const a = WAYPOINTS[i], b = WAYPOINTS[i + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    SEGMENTS.push({ a, b, len, start: PATH_LENGTH });
+    PATH_LENGTH += len;
+  }
+
+  const pathSet = new Set();
+  function addCell(c, r) {
+    if (c >= 0 && c < COLS && r >= 0 && r < ROWS) pathSet.add(r * COLS + c);
+  }
+  for (let c = 0; c <= 4; c++) addCell(c, 5);
+  for (let r = 2; r <= 5; r++) addCell(4, r);
+  for (let c = 4; c <= 10; c++) addCell(c, 2);
+  for (let r = 2; r <= 7; r++) addCell(10, r);
+  for (let c = 10; c <= 15; c++) addCell(c, 7);
+
+  const TOWER_TYPES = {
+    laser: { name: 'Laser', icon: '◈', cost: 60, color: '#22d3ee', range: 152, damage: 9, rate: 0.46, kind: 'beam', desc: 'Tir rapide, une cible.' },
+    cryo: { name: 'Cryo', icon: '❄', cost: 85, color: '#60a5fa', range: 140, damage: 3, rate: 0.82, kind: 'orb', slow: 0.52, slowDur: 1.7, desc: 'Ralentit les ennemis.' },
+    rail: { name: 'Rail', icon: '▰', cost: 120, color: '#f472b6', range: 236, damage: 38, rate: 1.55, kind: 'beam', desc: 'Frappe lourde à longue portée.' }
+  };
+
+  const ENEMY_TYPES = {
+    drone: { hp: 46, speed: 58, reward: 10, radius: 11, color: '#22d3ee', shape: 'tri', label: 'Drone' },
+    tank: { hp: 238, speed: 32, reward: 24, radius: 16, color: '#f97316', shape: 'square', label: 'Tank' },
+    shield: { hp: 132, speed: 44, reward: 18, radius: 13, color: '#a855f7', shape: 'diamond', label: 'Bouclier' },
+    boss: { hp: 1900, speed: 21, reward: 160, radius: 26, color: '#ff3d6e', shape: 'boss', label: 'Boss' }
+  };
+
+  const state = {
+    mode: 'menu',
+    credits: 220,
+    core: 20,
+    wave: 1,
+    kills: 0,
+    leaks: 0,
+    time: 0,
+    speed: 1,
+    waveActive: false,
+    spawnPlan: [],
+    spawnClock: 0,
+    enemies: [],
+    towers: [],
+    projectiles: [],
+    beams: [],
+    particles: [],
+    floats: [],
+    buildType: null,
+    selected: null,
+    hoverCell: -1,
+    shake: 0,
+    toastTimer: 0,
+    hudSig: '',
+    nextId: 1
+  };
+
+  const audio = (() => {
+    let ac = null;
+    let muted = false;
+    function init() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ac = new AC();
+      }
+      if (ac.state === 'suspended') ac.resume();
+    }
+    function tone(freq, dur, type, vol, slide) {
+      if (muted) return;
+      init();
+      if (!ac) return;
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol == null ? 0.11 : vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    }
+    return {
+      click() { tone(320, 0.06, 'square', 0.035, 1.2); },
+      place() { [392, 523].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.09, 1.2), i * 65)); },
+      upgrade() { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.09, 1.2), i * 60)); },
+      error() { tone(140, 0.18, 'sawtooth', 0.06, 0.65); },
+      wave() { tone(196, 0.3, 'sawtooth', 0.06, 1.2); setTimeout(() => tone(262, 0.35, 'triangle', 0.08, 1.1), 100); },
+      leak() { tone(220, 0.18, 'square', 0.08, 0.6); setTimeout(() => tone(165, 0.24, 'square', 0.07, 0.6), 100); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.1, 1.05), i * 95)); },
+      lose() { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => tone(f, 0.34, 'triangle', 0.1, 0.95), i * 130)); },
+      toggle() { muted = !muted; return muted; }
+    };
+  })();
+
+  function towerStats(t) {
+    const b = TOWER_TYPES[t.type];
+    return {
+      damage: b.damage * (1 + (t.level - 1) * 0.7),
+      range: b.range * (1 + (t.level - 1) * 0.12),
+      rate: b.rate * Math.pow(0.9, t.level - 1),
+      slow: b.slow,
+      slowDur: b.slowDur
+    };
+  }
+  function upgradeCost(t) {
+    const b = TOWER_TYPES[t.type];
+    return Math.round(b.cost * (0.8 + 0.6 * (t.level - 1)));
+  }
+  function sellValue(t) {
+    return Math.round(t.invested * 0.6);
+  }
+  function cellCenter(c, r) {
+    return { x: c * CELL + CELL / 2, y: r * CELL + CELL / 2 };
+  }
+  function cellKey(c, r) { return c + ',' + r; }
+  function towerAt(c, r) {
+    return state.towers.find(t => t.col === c && t.row === r) || null;
+  }
+  function pointAt(d) {
+    const dist = Math.max(0, Math.min(PATH_LENGTH, d));
+    for (const s of SEGMENTS) {
+      if (dist <= s.start + s.len) {
+        const k = (dist - s.start) / s.len;
+        return { x: s.a.x + (s.b.x - s.a.x) * k, y: s.a.y + (s.b.y - s.a.y) * k };
+      }
+    }
+    const last = WAYPOINTS[WAYPOINTS.length - 1];
+    return { x: last.x, y: last.y };
+  }
+  function segmentAngle(d) {
+    for (const s of SEGMENTS) {
+      if (d <= s.start + s.len) return Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x);
+    }
+    return 0;
+  }
+
+  function buildWave(n) {
+    const hpMul = 1 + (n - 1) * 0.26;
+    const spMul = 1 + (n - 1) * 0.015;
+    const plan = [];
+    let t = 0;
+    const add = (type, count, gap) => {
+      for (let i = 0; i < count; i++) {
+        plan.push({ type, at: t, hpMul, spMul });
+        t += gap;
+      }
+    };
+    add('drone', 4 + n * 2, 0.52);
+    t += 1.1;
+    if (n >= 3) add('tank', Math.floor((n - 1) / 2), 1.3);
+    t += 1.05;
+    if (n >= 5) add('shield', Math.floor((n - 3) / 2), 0.86);
+    t += 1.0;
+    if (n >= 8) add('tank', Math.floor(n / 3), 1.22);
+    if (n === 12) {
+      t += 2.2;
+      plan.push({ type: 'boss', at: t, hpMul: 1 + (n - 1) * 0.17, spMul });
+    }
+    plan.sort((a, b) => a.at - b.at);
+    return plan;
+  }
+
+  function wavePreview(n) {
+    if (n > 12) return 'Toutes les vagues sont terminées.';
+    const plan = buildWave(n);
+    const counts = {};
+    for (const e of plan) counts[e.type] = (counts[e.type] || 0) + 1;
+    const labels = { drone: 'drones', tank: 'tanks', shield: 'boucliers', boss: 'boss' };
+    return Object.entries(counts).map(([k, v]) => `<b>${v}</b> ${labels[k]}`).join(' · ');
+  }
+
+  function updateHUD() {
+    const sig = [
+      state.mode, state.credits, state.core, state.wave, state.enemies.length,
+      state.waveActive, state.buildType,
+      state.selected ? state.selected.id : 0,
+      state.selected ? state.selected.level : 0
+    ].join('|');
+    if (sig === state.hudSig) return;
+    state.hudSig = sig;
+    $('hCredits').textContent = state.credits;
+    $('hCore').textContent = Math.max(0, state.core);
+    $('hWave').textContent = Math.min(state.wave, 12) + ' / 12';
+    $('hEnemies').textContent = state.enemies.length;
+    $('waveLabel').textContent = 'Vague ' + Math.min(state.wave, 12) + ' / 12';
+    $('waveCount').textContent = state.enemies.length + (state.enemies.length > 1 ? ' ennemis' : ' ennemi');
+    $('waveState').textContent = state.waveActive ? 'Combat' : (state.wave > 12 ? 'Terminé' : 'Préparation');
+    $('wavePreview').innerHTML = state.wave > 12 ? 'Toutes les vagues sont terminées.' : 'Prochaine vague : ' + wavePreview(state.wave);
+    $('waveBtn').textContent = state.waveActive ? 'Vague en cours…' : (state.wave > 12 ? 'Victoire' : 'Lancer la vague ' + state.wave);
+    $('waveBtn').disabled = state.mode !== 'playing' || state.waveActive || state.wave > 12;
+    document.querySelectorAll('.tower-card').forEach(btn => {
+      const type = btn.dataset.type;
+      const cost = TOWER_TYPES[type].cost;
+      btn.classList.toggle('is-on', state.buildType === type);
+      btn.classList.toggle('poor', state.credits < cost);
+      btn.setAttribute('aria-pressed', String(state.buildType === type));
+    });
+    updateTowerCard();
+  }
+
+  function updateTowerCard() {
+    const t = state.selected;
+    if (!t) { $('towerCard').hidden = true; return; }
+    const b = TOWER_TYPES[t.type];
+    const s = towerStats(t);
+    $('towerCard').hidden = false;
+    $('towerCard').style.setProperty('--tc', b.color);
+    $('towerDot').style.background = b.color;
+    $('towerDot').style.boxShadow = '0 0 10px ' + b.color;
+    $('towerLabel').textContent = b.name;
+    $('towerLevel').textContent = 'Niv. ' + t.level;
+    $('towerStats').innerHTML = [
+      ['Dégâts', s.damage.toFixed(1)],
+      ['Portée', Math.round(s.range)],
+      ['Cadence', s.rate.toFixed(2) + ' s'],
+      [b.slow ? 'Ralent.' : 'Type', b.slow ? Math.round((1 - b.slow) * 100) + ' %' : 'Direct']
+    ].map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('');
+    const cost = upgradeCost(t);
+    $('upgradeBtn').textContent = t.level >= 3 ? 'Niveau max' : `Améliorer (${cost} cr.)`;
+    $('upgradeBtn').disabled = t.level >= 3 || state.credits < cost || state.mode !== 'playing';
+    $('sellBtn').textContent = `Vendre (+${sellValue(t)} cr.)`;
+    $('sellBtn').disabled = state.mode !== 'playing';
+  }
+
+  function showToast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('on');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('on'), 2300);
+  }
+
+  function burst(x, y, color, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (0.3 + Math.random()) * (speed || 130);
+      state.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, max: 1, color, size: 1.4 + Math.random() * 2.4 });
+    }
+  }
+  function floatText(x, y, text, color) {
+    state.floats.push({ x, y, text, color, life: 1, max: 1 });
+  }
+
+  function buildShop() {
+    $('shop').innerHTML = Object.entries(TOWER_TYPES).map(([type, b], i) => `
+      <button class="tower-card" type="button" data-type="${type}" style="--tc:${b.color}" aria-pressed="false">
+        <span class="tower-ico" aria-hidden="true">${b.icon}</span>
+        <span class="tower-txt"><strong>${b.name}</strong><small>${b.desc}</small></span>
+        <span class="tower-cost">${b.cost} cr.</span>
+      </button>`).join('');
+    $('shop').addEventListener('click', e => {
+      const btn = e.target.closest('.tower-card');
+      if (!btn) return;
+      if (state.mode !== 'playing') { audio.error(); return; }
+      const type = btn.dataset.type;
+      const b = TOWER_TYPES[type];
+      if (state.credits < b.cost) {
+        audio.error();
+        showToast(`Il manque ${b.cost - state.credits} crédits pour la tourelle ${b.name}.`);
+        return;
+      }
+      state.buildType = state.buildType === type ? null : type;
+      state.selected = null;
+      audio.click();
+      updateHUD();
+    });
+  }
+
+  function placeTower(c, r) {
+    const b = TOWER_TYPES[state.buildType];
+    if (!b) return;
+    if (pathSet.has(r * COLS + c)) {
+      audio.error();
+      showToast('Impossible de construire sur le circuit.');
+      return;
+    }
+    if (towerAt(c, r)) {
+      audio.error();
+      showToast('Cette case est déjà occupée.');
+      return;
+    }
+    if (state.credits < b.cost) {
+      audio.error();
+      showToast('Crédits insuffisants.');
+      return;
+    }
+    const center = cellCenter(c, r);
+    const t = {
+      id: state.nextId++,
+      type: state.buildType,
+      col: c, row: r,
+      x: center.x, y: center.y,
+      level: 1,
+      invested: b.cost,
+      cooldown: 0,
+      angle: -Math.PI / 2
+    };
+    state.towers.push(t);
+    state.credits -= b.cost;
+    state.selected = t;
+    state.buildType = null;
+    burst(center.x, center.y, b.color, 14, 110);
+    audio.place();
+    updateHUD();
+    showToast(`${b.name} construite. Clique dessus pour l'améliorer.`);
+  }
+
+  function upgradeTower() {
+    const t = state.selected;
+    if (!t || t.level >= 3) return;
+    const cost = upgradeCost(t);
+    if (state.credits < cost) {
+      audio.error();
+      showToast('Crédits insuffisants pour cette amélioration.');
+      return;
+    }
+    state.credits -= cost;
+    t.level++;
+    t.invested += cost;
+    burst(t.x, t.y, TOWER_TYPES[t.type].color, 18, 130);
+    floatText(t.x, t.y - 22, 'Niv. ' + t.level, TOWER_TYPES[t.type].color);
+    audio.upgrade();
+    updateHUD();
+  }
+
+  function sellTower() {
+    const t = state.selected;
+    if (!t) return;
+    const value = sellValue(t);
+    state.credits += value;
+    state.towers = state.towers.filter(x => x.id !== t.id);
+    state.selected = null;
+    burst(t.x, t.y, '#ffb86b', 12, 120);
+    floatText(t.x, t.y - 18, '+' + value, '#fde68a');
+    audio.click();
+    updateHUD();
+    showToast(`Tourelle vendue pour ${value} crédits.`);
+  }
+
+  function spawnEnemy(item) {
+    const base = ENEMY_TYPES[item.type];
+    const hp = Math.round(base.hp * item.hpMul);
+    const e = {
+      id: state.nextId++,
+      type: item.type,
+      hp, maxHp: hp,
+      speed: base.speed * item.spMul,
+      reward: base.reward,
+      radius: base.radius,
+      color: base.color,
+      shape: base.shape,
+      d: 0,
+      slowUntil: 0,
+      slowFactor: 1,
+      angle: 0
+    };
+    state.enemies.push(e);
+  }
+
+  function damageEnemy(e, amount, color) {
+    if (!e || e.hp <= 0) return;
+    e.hp -= amount;
+    if (e.hp <= 0) {
+      e.hp = 0;
+      const p = pointAt(e.d);
+      burst(p.x, p.y, e.color, 16, 170);
+      floatText(p.x, p.y - 16, '+' + e.reward, '#fde68a');
+      state.credits += e.reward;
+      state.kills++;
+      state.enemies = state.enemies.filter(x => x.id !== e.id);
+      updateHUD();
+    }
+  }
+
+  function startWave() {
+    if (state.mode !== 'playing' || state.waveActive || state.wave > 12) return;
+    state.waveActive = true;
+    state.spawnPlan = buildWave(state.wave);
+    state.spawnClock = 0;
+    bestWave = Math.max(bestWave, state.wave);
+    store.set('nano:best-wave', bestWave);
+    audio.wave();
+    updateHUD();
+    showToast(`Vague ${state.wave} lancée. ${state.spawnPlan.length} ennemis en approche.`);
+  }
+
+  function endWave() {
+    state.waveActive = false;
+    const bonus = 38 + state.wave * 8;
+    state.credits += bonus;
+    floatText(15 * CELL, 7 * CELL - 30, '+' + bonus, '#6ee7b7');
+    showToast(`Vague ${state.wave} terminée. Bonus : ${bonus} crédits.`);
+    if (state.wave >= 12) {
+      state.mode = 'victory';
+      bestWave = 12;
+      store.set('nano:best-wave', 12);
+      showOverlay({
+        eyebrow: 'Cœur protégé',
+        title: 'Défense réussie',
+        text: `Les douze vagues sont repoussées. Le cœur nano est intact avec ${state.core} points d'intégrité.`,
+        chips: ['12 vagues', `${state.kills} ennemis détruits`, `${state.leaks} fuites`],
+        best: `Meilleure défense : <b>vague 12</b>`,
+        primary: 'Rejouer'
+      });
+      audio.win();
+    } else {
+      state.wave++;
+      updateHUD();
+    }
+  }
+
+  function leakEnemy(e) {
+    const damage = e.type === 'boss' ? 6 : e.type === 'tank' ? 2 : 1;
+    state.core -= damage;
+    state.leaks++;
+    state.shake = 12;
+    const p = pointAt(e.d);
+    burst(p.x, p.y, '#ff3d6e', 20, 160);
+    floatText(p.x, p.y - 18, '-' + damage, '#ff8fa8');
+    audio.leak();
+    state.enemies = state.enemies.filter(x => x.id !== e.id);
+    updateHUD();
+    if (state.core <= 0) {
+      state.core = 0;
+      defeat();
+    } else {
+      showToast(`Ennemi passé : -${damage} intégrité.`);
+    }
+  }
+
+  function defeat() {
+    state.mode = 'defeat';
+    bestWave = Math.max(bestWave, state.wave);
+    store.set('nano:best-wave', bestWave);
+    audio.lose();
+    showOverlay({
+      eyebrow: 'Cœur compromis',
+      title: 'Défense brisée',
+      text: 'Le cœur nano a cédé. Respire, réorganise tes tourelles et retente la défense.',
+      chips: [`Vague ${state.wave}`, `${state.kills} ennemis détruits`, `${state.leaks} fuites`],
+      best: `Meilleure défense : <b>vague ${bestWave}</b>`,
+      primary: 'Rejouer'
+    });
+  }
+
+  function showOverlay(opts) {
+    $('ovEyebrow').innerHTML = '<i></i> ' + opts.eyebrow;
+    $('ovTitle').textContent = opts.title;
+    $('ovText').textContent = opts.text;
+    $('ovChips').innerHTML = opts.chips.map(c => `<i>${c}</i>`).join('');
+    $('ovBest').innerHTML = opts.best;
+    $('ovBtn').textContent = opts.primary;
+    $('overlay').hidden = false;
+  }
+
+  function resetGame(showMenu) {
+    state.credits = 220;
+    state.core = 20;
+    state.wave = 1;
+    state.kills = 0;
+    state.leaks = 0;
+    state.time = 0;
+    state.waveActive = false;
+    state.spawnPlan = [];
+    state.spawnClock = 0;
+    state.enemies = [];
+    state.towers = [];
+    state.projectiles = [];
+    state.beams = [];
+    state.particles = [];
+    state.floats = [];
+    state.buildType = null;
+    state.selected = null;
+    state.hoverCell = -1;
+    state.shake = 0;
+    state.nextId = 1;
+    if (showMenu) {
+      state.mode = 'menu';
+      showOverlay({
+        eyebrow: 'Tower defense 2D',
+        title: 'Nano Defense 2050',
+        text: 'Construis ton réseau de tourelles, gère tes crédits et défends le cœur nano pendant 12 vagues.',
+        chips: ['2D', 'Stratégie', 'Action', '12 vagues'],
+        best: `Meilleure défense : <b>vague ${bestWave}</b>`,
+        primary: 'Démarrer la défense'
+      });
+      $('ovBtn').onclick = startGame;
+    } else {
+      state.mode = 'playing';
+      $('overlay').hidden = true;
+    }
+    updateHUD();
+  }
+
+  function startGame() {
+    resetGame(false);
+    state.mode = 'playing';
+    $('overlay').hidden = true;
+    updateHUD();
+    audio.click();
+    showToast('Place tes tourelles puis lance la vague 1.');
+  }
+
+  /* ---------- Canvas interactions ---------- */
+  function cellFromEvent(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * W;
+    const y = (e.clientY - r.top) / r.height * H;
+    const c = Math.floor(x / CELL);
+    const row = Math.floor(y / CELL);
+    if (c < 0 || c >= COLS || row < 0 || row >= ROWS) return null;
+    return { c, row, key: row * COLS + c };
+  }
+
+  canvas.addEventListener('pointermove', e => {
+    const cell = cellFromEvent(e);
+    state.hoverCell = cell ? cell.key : -1;
+  });
+  canvas.addEventListener('pointerleave', () => { state.hoverCell = -1; });
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.mode !== 'playing') return;
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    const existing = towerAt(cell.c, cell.row);
+    if (state.buildType) {
+      if (existing) {
+        state.selected = existing;
+        state.buildType = null;
+        audio.click();
+        updateHUD();
+      } else {
+        placeTower(cell.c, cell.row);
+      }
+      return;
+    }
+    if (existing) {
+      state.selected = existing;
+      audio.click();
+      updateHUD();
+    } else {
+      state.selected = null;
+      updateHUD();
+    }
+  });
+
+  $('upgradeBtn').addEventListener('click', upgradeTower);
+  $('sellBtn').addEventListener('click', sellTower);
+  $('waveBtn').addEventListener('click', startWave);
+  $('speedBtn').addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    $('speedBtn').textContent = '×' + state.speed + ' Vitesse';
+    $('speedBtn').setAttribute('aria-pressed', String(state.speed === 2));
+    audio.click();
+  });
+  $('mute').addEventListener('click', () => {
+    const muted = audio.toggle();
+    $('mute').textContent = muted ? '🔇 Muet' : '🔊 Son';
+    $('mute').setAttribute('aria-pressed', String(muted));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === '1') { state.buildType = state.buildType === 'laser' ? null : 'laser'; state.selected = null; updateHUD(); }
+    if (e.key === '2') { state.buildType = state.buildType === 'cryo' ? null : 'cryo'; state.selected = null; updateHUD(); }
+    if (e.key === '3') { state.buildType = state.buildType === 'rail' ? null : 'rail'; state.selected = null; updateHUD(); }
+    if (e.key === 'Escape') { state.buildType = null; state.selected = null; updateHUD(); }
+    if (e.code === 'Space' && state.mode === 'playing' && !state.waveActive) {
+      e.preventDefault();
+      startWave();
+    }
+  });
+
+  /* ---------- Update ---------- */
+  function update(dt) {
+    if (state.mode !== 'playing') return;
+    state.time += dt;
+
+    if (state.waveActive) {
+      state.spawnClock += dt;
+      while (state.spawnPlan.length && state.spawnPlan[0].at <= state.spawnClock) {
+        spawnEnemy(state.spawnPlan.shift());
+      }
+      if (!state.spawnPlan.length && !state.enemies.length) endWave();
+    }
+
+    for (const e of state.enemies) {
+      const slowed = state.time < e.slowUntil;
+      e.d += e.speed * (slowed ? e.slowFactor : 1) * dt;
+      e.angle = segmentAngle(e.d);
+      if (e.d >= PATH_LENGTH) {
+        leakEnemy(e);
+        if (state.mode !== 'playing') return;
+      }
+    }
+
+    for (const t of state.towers) {
+      t.cooldown = Math.max(0, t.cooldown - dt);
+      if (t.cooldown > 0) continue;
+      const s = towerStats(t);
+      let target = null;
+      let bestD = -1;
+      for (const e of state.enemies) {
+        const p = pointAt(e.d);
+        if (Math.hypot(p.x - t.x, p.y - t.y) > s.range + e.radius) continue;
+        if (e.d > bestD) { bestD = e.d; target = e; }
+      }
+      if (!target) continue;
+      const p = pointAt(target.d);
+      t.angle = Math.atan2(p.y - t.y, p.x - t.x);
+      t.cooldown = s.rate;
+      if (TOWER_TYPES[t.type].kind === 'beam') {
+        damageEnemy(target, s.damage, TOWER_TYPES[t.type].color);
+        state.beams.push({ x1: t.x, y1: t.y, x2: p.x, y2: p.y, color: TOWER_TYPES[t.type].color, life: 0.14, max: 0.14 });
+      } else {
+        state.projectiles.push({
+          x: t.x, y: t.y, target: target.id,
+          damage: s.damage, speed: 440,
+          color: TOWER_TYPES[t.type].color,
+          slow: s.slow, slowDur: s.slowDur,
+          life: 1.8
+        });
+      }
+    }
+
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const p = state.projectiles[i];
+      p.life -= dt;
+      const target = state.enemies.find(e => e.id === p.target);
+      if (!target || p.life <= 0) { state.projectiles.splice(i, 1); continue; }
+      const tp = pointAt(target.d);
+      const dx = tp.x - p.x, dy = tp.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 10) {
+        if (p.slow) {
+          target.slowUntil = Math.max(target.slowUntil, state.time + p.slowDur);
+          target.slowFactor = p.slow;
+        }
+        damageEnemy(target, p.damage, p.color);
+        burst(tp.x, tp.y, p.color, 7, 90);
+        state.projectiles.splice(i, 1);
+      } else {
+        const step = Math.min(dist, p.speed * dt);
+        p.x += dx / dist * step;
+        p.y += dy / dist * step;
+      }
+    }
+
+    for (let i = state.beams.length - 1; i >= 0; i--) {
+      state.beams[i].life -= dt;
+      if (state.beams[i].life <= 0) state.beams.splice(i, 1);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.96; p.vy *= 0.96;
+      p.life -= dt * 1.9;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.floats.length - 1; i >= 0; i--) {
+      const f = state.floats[i];
+      f.y -= dt * 34;
+      f.life -= dt * 1.3;
+      if (f.life <= 0) state.floats.splice(i, 1);
+    }
+    state.shake = Math.max(0, state.shake - dt * 38);
+    updateHUD();
+  }
+
+  /* ---------- Draw ---------- */
+  function rr(x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+  function hex(x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (rot || 0) + i * Math.PI / 3;
+      const px = x + Math.cos(a) * r;
+      const py = y + Math.sin(a) * r;
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawGrid() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(125,227,255,.055)';
+    ctx.lineWidth = 1;
+    for (let c = 0; c <= COLS; c++) {
+      ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, H); ctx.stroke();
+    }
+    for (let r = 0; r <= ROWS; r++) {
+      ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(W, r * CELL); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPath() {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    WAYPOINTS.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.strokeStyle = 'rgba(2,8,20,.9)';
+    ctx.lineWidth = CELL * 0.96;
+    ctx.stroke();
+    ctx.strokeStyle = '#0c2842';
+    ctx.lineWidth = CELL * 0.76;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(34,211,238,.1)';
+    ctx.lineWidth = CELL * 0.62;
+    ctx.stroke();
+    ctx.beginPath();
+    WAYPOINTS.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.setLineDash([12, 16]);
+    ctx.lineDashOffset = -state.time * 48;
+    ctx.strokeStyle = 'rgba(34,211,238,.42)';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 9;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    const portal = WAYPOINTS[0];
+    ctx.translate(portal.x, portal.y);
+    ctx.shadowColor = '#a855f7';
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = 'rgba(168,85,247,.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(34,211,238,.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBuildHints() {
+    if (state.mode !== 'playing' || (!state.buildType && state.hoverCell < 0)) return;
+    const hoverC = state.hoverCell >= 0 ? state.hoverCell % COLS : -1;
+    const hoverR = state.hoverCell >= 0 ? Math.floor(state.hoverCell / COLS) : -1;
+    if (state.buildType) {
+      const b = TOWER_TYPES[state.buildType];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (pathSet.has(r * COLS + c) || towerAt(c, r)) continue;
+          const cx = c * CELL + CELL / 2, cy = r * CELL + CELL / 2;
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = 'rgba(110,231,183,.24)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy);
+          ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      if (hoverC >= 0 && hoverR >= 0) {
+        const valid = !pathSet.has(hoverR * COLS + hoverC) && !towerAt(hoverC, hoverR) && state.credits >= b.cost;
+        const cx = hoverC * CELL + CELL / 2, cy = hoverR * CELL + CELL / 2;
+        ctx.save();
+        ctx.fillStyle = valid ? 'rgba(52,211,153,.15)' : 'rgba(255,61,110,.14)';
+        ctx.strokeStyle = valid ? '#34d399' : '#ff3d6e';
+        ctx.lineWidth = 2;
+        rr(hoverC * CELL + 3, hoverR * CELL + 3, CELL - 6, CELL - 6, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, b.range, 0, Math.PI * 2);
+        ctx.strokeStyle = valid ? 'rgba(52,211,153,.35)' : 'rgba(255,61,110,.3)';
+        ctx.setLineDash([6, 8]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (state.selected) {
+      const t = state.selected;
+      const s = towerStats(t);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, s.range, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(34,211,238,.045)';
+      ctx.fill();
+      ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = 'rgba(34,211,238,.38)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawCore() {
+    const p = WAYPOINTS[WAYPOINTS.length - 1];
+    const pulse = 1 + Math.sin(state.time * 3) * 0.05;
+    const alive = state.core > 0;
+    const color = alive ? '#34d399' : '#ff3d6e';
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 30;
+    ctx.fillStyle = '#061a22';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    hex(0, 0, 27 * pulse, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = color;
+    hex(0, 0, 12 * pulse, Math.PI / 6);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,.65)';
+    ctx.lineWidth = 1;
+    hex(0, 0, 19 * pulse, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    const barW = 58, barX = p.x - barW / 2, barY = p.y + 38;
+    ctx.save();
+    ctx.fillStyle = 'rgba(5,8,22,.75)';
+    rr(barX, barY, barW, 6, 3); ctx.fill();
+    ctx.fillStyle = color;
+    rr(barX, barY, barW * Math.max(0, state.core) / 20, 6, 3); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTower(t, selected) {
+    const b = TOWER_TYPES[t.type];
+    const s = towerStats(t);
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    if (selected) {
+      ctx.beginPath();
+      ctx.arc(0, 0, s.range, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(34,211,238,.045)';
+      ctx.fill();
+      ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = 'rgba(34,211,238,.38)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#081428';
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 2;
+    hex(0, 0, 22, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    hex(0, 0, 16, 0);
+    ctx.fill();
+    ctx.save();
+    ctx.rotate(t.angle);
+    ctx.fillStyle = b.color;
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 10;
+    if (t.type === 'laser') {
+      rr(4, -3.5, 19, 7, 3); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, 0, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (t.type === 'cryo') {
+      ctx.beginPath(); ctx.arc(10, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI / 3;
+        ctx.beginPath(); ctx.moveTo(10 - Math.cos(a) * 6, -Math.sin(a) * 6); ctx.lineTo(10 + Math.cos(a) * 6, Math.sin(a) * 6); ctx.stroke();
+      }
+    } else {
+      rr(3, -5, 25, 10, 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      rr(21, -2, 7, 4, 2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < t.level; i++) {
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(-9 + i * 9, 28, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    const p = pointAt(e.d);
+    const slowed = state.time < e.slowUntil;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(e.angle);
+    ctx.shadowColor = e.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = e.color;
+    ctx.strokeStyle = '#071022';
+    ctx.lineWidth = 2;
+    if (e.shape === 'tri') {
+      ctx.beginPath();
+      ctx.moveTo(e.radius, 0);
+      ctx.lineTo(-e.radius * 0.75, -e.radius * 0.8);
+      ctx.lineTo(-e.radius * 0.4, 0);
+      ctx.lineTo(-e.radius * 0.75, e.radius * 0.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (e.shape === 'square') {
+      rr(-e.radius * 0.8, -e.radius * 0.8, e.radius * 1.6, e.radius * 1.6, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(5,8,22,.75)';
+      rr(-e.radius * 0.4, -e.radius * 0.4, e.radius * 0.8, e.radius * 0.8, 2);
+      ctx.fill();
+    } else if (e.shape === 'diamond') {
+      ctx.beginPath();
+      ctx.moveTo(e.radius, 0); ctx.lineTo(0, -e.radius); ctx.lineTo(-e.radius, 0); ctx.lineTo(0, e.radius);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(e.radius * .4, 0); ctx.lineTo(-e.radius * .4, 0); ctx.stroke();
+    } else {
+      hex(0, 0, e.radius, state.time * 0.6);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)';
+      ctx.lineWidth = 2;
+      hex(0, 0, e.radius * 0.55, -state.time * 0.8);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (slowed) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(96,165,250,.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, e.radius + 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    const w = Math.max(26, e.radius * 2), x = p.x - w / 2, y = p.y - e.radius - 12;
+    ctx.fillStyle = 'rgba(5,8,22,.8)';
+    rr(x, y, w, 4, 2); ctx.fill();
+    ctx.fillStyle = e.color;
+    rr(x, y, w * Math.max(0, e.hp) / e.maxHp, 4, 2); ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#08172e');
+    bg.addColorStop(0.55, '#061226');
+    bg.addColorStop(1, '#040a18');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (state.shake > 0) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    drawGrid();
+    drawPath();
+    drawBuildHints();
+    drawCore();
+    for (const t of state.towers) drawTower(t, state.selected && state.selected.id === t.id);
+    for (const e of state.enemies) drawEnemy(e);
+    for (const p of state.projectiles) {
+      ctx.save();
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    for (const b of state.beams) {
+      const a = b.life / b.max;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    for (const f of state.floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = f.color;
+      ctx.font = '800 14px Sora, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,.7)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.033, (now - lastFrame) / 1000);
+    lastFrame = now;
+    if (state.mode === 'playing') update(dt * state.speed);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.__nanoDebug = { state, startWave, placeTower, upgradeTower, sellTower, resetGame, startGame, buildWave, PATH_LENGTH };
+  }
+
+  buildShop();
+  resetGame(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

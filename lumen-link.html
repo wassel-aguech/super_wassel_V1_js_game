@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen Link – Puzzle 2D néon gratuit | Super Wassel</title>
+<meta name="description" content="Lumen Link, un puzzle 2D gratuit : relie les bornes lumineuses sans croiser les faisceaux et résous 12 niveaux de logique.">
+<meta name="theme-color" content="#050816">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050816;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);
+  --text:#eef3ff;--muted:#9fb0d6;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ff3d6e;
+  --display:Orbitron,"Sora",system-ui,sans-serif;--body:Sora,system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:dark;overflow-x:hidden}
+body{margin:0;min-height:100vh;background:
+  radial-gradient(60vw 50vh at 85% 4%,rgba(139,92,246,.18),transparent 62%),
+  radial-gradient(46vw 42vh at 4% 54%,rgba(34,211,238,.12),transparent 64%),
+  var(--bg);color:var(--text);font:400 15px/1.6 var(--body);overflow-x:hidden;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom,0))}
+button{font:inherit;color:inherit}
+img,canvas{display:block;max-width:100%}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(26px,5vw,64px) clamp(14px,4vw,30px) 24px;display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:18px;align-items:start}
+.game-panel,.card{border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.018));border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.game-panel{padding:clamp(14px,2.4vw,22px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.topline{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.kicker{display:inline-flex;align-items:center;gap:8px;font:700 10px var(--display);letter-spacing:.24em;text-transform:uppercase;color:var(--cyan)}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+h1{margin:7px 0 6px;font:900 clamp(28px,4vw,44px)/1.05 var(--display);letter-spacing:.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#67e8f9,#c4b5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;max-width:62ch;color:var(--muted);font-size:13.5px}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding-top:4px}
+.badge-row i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid rgba(125,227,255,.28);background:rgba(34,211,238,.08);color:#a5f3fc;white-space:nowrap}
+
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(125,227,255,.16);background:#071026;box-shadow:inset 0 0 80px rgba(34,211,238,.06)}
+#board{width:100%;height:auto;aspect-ratio:1/1;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at center,rgba(8,13,34,.82),rgba(5,8,22,.96));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:5;animation:pop .35s ease-out}
+.overlay strong{font:900 clamp(28px,5vw,46px)/1.08 var(--display);background:linear-gradient(90deg,#fff,#a5f3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay p{margin:0;color:#c5d3ef;font-size:14px;max-width:38ch}
+.overlay .big{font-size:38px;line-height:1;filter:drop-shadow(0 0 18px rgba(34,211,238,.7))}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.055);color:#fff;font:700 13px var(--body);cursor:pointer;transition:transform .15s,border-color .15s,background .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.1)}
+.btn.primary{border:0;background:linear-gradient(110deg,var(--cyan),var(--violet));color:#050816;box-shadow:0 10px 30px -8px rgba(34,211,238,.6)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.small{padding:8px 12px;border-radius:10px;font-size:12px}
+
+.side{display:grid;gap:14px}
+.card{padding:16px}
+.card h2{margin:0 0 8px;font:800 13px var(--display);letter-spacing:.04em}
+.level-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.level-head span{font:700 10px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.level-head strong{font:800 15px var(--display);color:#a5f3fc}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.progress>i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));box-shadow:0 0 16px rgba(34,211,238,.6);transition:width .35s ease}
+.pair-text{margin:8px 0 12px;color:var(--muted);font-size:12.5px}
+.pair-text b{color:#fff}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:rgba(5,8,22,.28);font-size:10px}
+
+.how p{margin:0 0 8px;color:var(--muted);font-size:12.5px}
+.how ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.how li{display:grid;grid-template-columns:20px 1fr;gap:9px;align-items:start;color:#c5d3ef;font-size:12.5px;line-height:1.5}
+.how li b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:rgba(34,211,238,.12);color:#a5f3fc;font:800 10px var(--display)}
+.level-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.level-grid button{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c5d3ef;font:700 11px var(--display);cursor:pointer;transition:.15s;padding:0}
+.level-grid button:hover{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.1)}
+.level-grid button.is-on{background:linear-gradient(135deg,var(--cyan),var(--violet));border-color:transparent;color:#050816;box-shadow:0 6px 16px -6px var(--cyan)}
+.level-grid button.done:not(.is-on){border-color:rgba(52,211,153,.45);color:#6ee7b7;background:rgba(52,211,153,.08)}
+.sound-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sound-row small{color:#7d8db4;font-size:11.5px}
+#mute{padding:8px 12px;font-size:12px}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);z-index:6;padding:8px 13px;border-radius:999px;background:rgba(5,8,22,.9);border:1px solid rgba(125,227,255,.32);color:#dff7ff;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 30px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:920px){
+  .wrap{grid-template-columns:1fr;max-width:760px}
+  .side{grid-template-columns:1fr 1fr}
+  .side .card:first-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+  .wrap{padding-top:20px}
+  .game-panel{border-radius:18px;padding:12px}
+  .topline{margin-bottom:10px}
+  .badge-row{justify-content:flex-start}
+  .side{grid-template-columns:1fr}
+  .side .card:first-child{grid-column:auto}
+  .level-grid{grid-template-columns:repeat(6,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="index.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+<main class="wrap">
+  <section class="game-panel" aria-labelledby="gameTitle">
+    <div class="topline">
+      <div>
+        <span class="kicker"><i></i> Puzzle 2D</span>
+        <h1 id="gameTitle">Lumen <em>Link</em></h1>
+        <p class="lead">Relie les bornes de même couleur et remplis le circuit lumineux. Chaque faisceau doit rester séparé des autres.</p>
+      </div>
+      <div class="badge-row" aria-label="Caractéristiques">
+        <i>Solo</i><i>12 niveaux</i><i>Tactile</i>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="board" width="720" height="720" aria-label="Plateau du puzzle Lumen Link"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="overlay" id="overlay" hidden>
+        <span class="big" aria-hidden="true">✦</span>
+        <strong id="ovTitle">Niveau terminé</strong>
+        <p id="ovText"></p>
+        <button class="btn primary" type="button" id="ovBtn">Niveau suivant</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Commandes et progression">
+    <section class="card" aria-labelledby="progressTitle">
+      <div class="level-head"><span id="progressTitle">Niveau</span><strong id="levelLabel">1 / 12</strong></div>
+      <div class="progress" aria-hidden="true"><i id="pairProgress"></i></div>
+      <p class="pair-text"><b id="pairText">0 / 3</b> paires reliées</p>
+      <div class="btn-row">
+        <button class="btn" type="button" id="reset">Recommencer</button>
+        <button class="btn" type="button" id="hint">Indice <b class="hint-count" id="hintCount">3</b></button>
+      </div>
+    </section>
+
+    <section class="card how" aria-labelledby="howTitle">
+      <h2 id="howTitle">Comment jouer</h2>
+      <p>Glisse d'une borne jusqu'à sa jumelle pour créer un chemin.</p>
+      <ul>
+        <li><b>1</b><span>Pars d'une borne lumineuse, puis avance de case en case.</span></li>
+        <li><b>2</b><span>Le chemin ne peut pas traverser un mur ni un autre faisceau.</span></li>
+        <li><b>3</b><span>Relie toutes les paires pour terminer le niveau.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="levelsTitle">
+      <h2 id="levelsTitle">Niveaux</h2>
+      <div class="level-grid" id="levelGrid"></div>
+    </section>
+
+    <section class="card sound-row">
+      <small>Effets sonores synthétisés</small>
+      <button class="btn" type="button" id="mute" aria-pressed="false">🔊 Son</button>
+    </section>
+  </aside>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('board');
+  const ctx = canvas.getContext('2d');
+  const W = 720, H = 720;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.scale(DPR, DPR);
+
+  const PAD = 46;
+  const BOARD = W - PAD * 2;
+  const COLORS = ['#22d3ee', '#a855f7', '#f43f5e', '#facc15', '#34d399', '#fb923c', '#60a5fa', '#e879f9'];
+
+  const LEVELS = [
+    { size: 5, pairs: 3 }, { size: 5, pairs: 4 }, { size: 6, pairs: 4 },
+    { size: 6, pairs: 4 }, { size: 6, pairs: 5 }, { size: 7, pairs: 5 },
+    { size: 7, pairs: 6 }, { size: 7, pairs: 6 }, { size: 8, pairs: 6 },
+    { size: 8, pairs: 7 }, { size: 8, pairs: 7 }, { size: 8, pairs: 8 }
+  ];
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+  };
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const doneLevels = new Set(Array.isArray(store.get('lumen:done', [])) ? store.get('lumen:done', []) : []);
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function neighbors(size, index) {
+    const c = index % size;
+    const r = (index / size) | 0;
+    const out = [];
+    if (c > 0) out.push(index - 1);
+    if (c < size - 1) out.push(index + 1);
+    if (r > 0) out.push(index - size);
+    if (r < size - 1) out.push(index + size);
+    return out;
+  }
+
+  function makeLevel(levelIndex) {
+    const cfg = LEVELS[levelIndex];
+    const rng = mulberry32(0x9e3779b9 ^ ((levelIndex + 1) * 0x85ebca6b));
+    let best = null;
+
+    for (let attempt = 0; attempt < 16; attempt++) {
+      const size = cfg.size;
+      const total = size * size;
+      const grid = new Int16Array(total);
+      grid.fill(-1);
+      const pairs = [];
+      let guard = 0;
+
+      while (pairs.length < cfg.pairs && guard++ < 700) {
+        const empty = [];
+        for (let i = 0; i < total; i++) if (grid[i] === -1) empty.push(i);
+        if (empty.length < 3) break;
+
+        const start = empty[(rng() * empty.length) | 0];
+        const path = [start];
+        const seen = new Set(path);
+        const maxLen = 3 + ((rng() * Math.min(6, size + 1)) | 0);
+
+        while (path.length < maxLen) {
+          const cur = path[path.length - 1];
+          const opts = neighbors(size, cur).filter(n => grid[n] === -1 && !seen.has(n));
+          if (!opts.length) break;
+          const next = opts[(rng() * opts.length) | 0];
+          path.push(next);
+          seen.add(next);
+          if (path.length >= 3 && rng() < 0.14) break;
+        }
+
+        if (path.length < 3) {
+          grid[start] = -2;
+          continue;
+        }
+
+        const id = pairs.length;
+        for (const cell of path) grid[cell] = id;
+        pairs.push({
+          id,
+          cells: path,
+          a: path[0],
+          b: path[path.length - 1],
+          color: COLORS[id % COLORS.length]
+        });
+      }
+
+      if (!best || pairs.length > best.pairs.length) {
+        for (let i = 0; i < total; i++) if (grid[i] === -1) grid[i] = -2;
+        best = { size, grid, pairs, level: levelIndex };
+      }
+      if (pairs.length >= cfg.pairs) break;
+    }
+
+    return best || {
+      size: 5,
+      grid: new Int16Array(25).fill(-2),
+      pairs: [],
+      level: levelIndex
+    };
+  }
+
+  const state = {
+    levelIndex: clamp(Number(store.get('lumen:level', 1)) - 1 || 0, 0, LEVELS.length - 1),
+    game: null,
+    drawn: new Map(),
+    active: null,
+    dragging: false,
+    hover: -1,
+    hintPair: -1,
+    hintUntil: 0,
+    hints: 3,
+    won: false,
+    startedAt: 0,
+    moves: 0,
+    particles: [],
+    toastTimer: 0
+  };
+
+  const audio = (() => {
+    let ac = null;
+    let muted = false;
+    function init() {
+      if (!ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        ac = new AC();
+      }
+      if (ac.state === 'suspended') ac.resume();
+    }
+    function tone(freq, dur, type, vol, slide) {
+      if (muted) return;
+      init();
+      if (!ac) return;
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol == null ? 0.12 : vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    }
+    return {
+      connect() { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.1, 1.2), i * 55)); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.11, 1.1), i * 95)); },
+      error() { tone(150, 0.18, 'sawtooth', 0.06, 0.7); },
+      hint() { tone(880, 0.16, 'sine', 0.08, 1.4); setTimeout(() => tone(1174, 0.2, 'sine', 0.07, 1.2), 90); },
+      click() { tone(320, 0.07, 'square', 0.04, 1.2); },
+      toggle() { muted = !muted; return muted; }
+    };
+  })();
+
+  const cellSize = () => BOARD / state.game.size;
+  const centerOf = cell => {
+    const size = state.game.size;
+    const c = cell % size;
+    const r = (cell / size) | 0;
+    const s = cellSize();
+    return { x: PAD + c * s + s / 2, y: PAD + r * s + s / 2 };
+  };
+  const endpointPair = cell => state.game.pairs.find(p => p.a === cell || p.b === cell) || null;
+  const isWall = cell => state.game.grid[cell] === -2;
+  const adjacent = (a, b) => {
+    const size = state.game.size;
+    const ac = a % size, ar = (a / size) | 0;
+    const bc = b % size, br = (b / size) | 0;
+    return Math.abs(ac - bc) + Math.abs(ar - br) === 1;
+  };
+  const ownerOf = cell => {
+    for (const [id, path] of state.drawn) if (path.includes(cell)) return id;
+    return null;
+  };
+  const otherEnd = (pair, start) => pair.a === start ? pair.b : pair.a;
+
+  function showToast(message) {
+    const el = $('toast');
+    el.textContent = message;
+    el.classList.add('on');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  function updateUI() {
+    if (!state.game) return;
+    const total = state.game.pairs.length;
+    const solved = state.drawn.size;
+    $('levelLabel').textContent = (state.levelIndex + 1) + ' / ' + LEVELS.length;
+    $('pairText').textContent = solved + ' / ' + total;
+    $('pairProgress').style.width = total ? (solved / total * 100) + '%' : '0%';
+    $('hintCount').textContent = state.hints;
+    $('hint').disabled = state.hints <= 0 || state.won;
+    document.querySelectorAll('#levelGrid button').forEach(btn => {
+      const i = Number(btn.dataset.level);
+      btn.classList.toggle('is-on', i === state.levelIndex);
+      btn.classList.toggle('done', doneLevels.has(i));
+      btn.setAttribute('aria-current', i === state.levelIndex ? 'true' : 'false');
+    });
+  }
+
+  function buildLevelButtons() {
+    $('levelGrid').innerHTML = LEVELS.map((_, i) =>
+      `<button type="button" data-level="${i}" aria-label="Niveau ${i + 1}">${i + 1}</button>`
+    ).join('');
+    $('levelGrid').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-level]');
+      if (!btn) return;
+      loadLevel(Number(btn.dataset.level));
+    });
+  }
+
+  function burst(cell, color, count) {
+    if (cell < 0) return;
+    const { x, y } = centerOf(cell);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 50 + Math.random() * 160;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        color,
+        size: 1.5 + Math.random() * 2.5
+      });
+    }
+  }
+
+  function loadLevel(index) {
+    state.levelIndex = clamp(index, 0, LEVELS.length - 1);
+    state.game = makeLevel(state.levelIndex);
+    state.drawn.clear();
+    state.active = null;
+    state.dragging = false;
+    state.hover = -1;
+    state.hintPair = -1;
+    state.hintUntil = 0;
+    state.hints = 3;
+    state.won = false;
+    state.startedAt = performance.now();
+    state.moves = 0;
+    state.particles.length = 0;
+    store.set('lumen:level', state.levelIndex + 1);
+    $('overlay').hidden = true;
+    updateUI();
+    const n = state.game.pairs.length;
+    showToast(`Niveau ${state.levelIndex + 1} : ${n} paire${n > 1 ? 's' : ''} à relier.`);
+  }
+
+  function finish() {
+    if (state.won) return;
+    state.won = true;
+    doneLevels.add(state.levelIndex);
+    store.set('lumen:done', [...doneLevels]);
+    const seconds = Math.max(0.1, (performance.now() - state.startedAt) / 1000);
+    const last = state.levelIndex === LEVELS.length - 1;
+    $('ovTitle').textContent = last ? 'Tour complet !' : 'Niveau terminé';
+    $('ovText').textContent = `${state.game.pairs.length} paires, ${state.moves} cases et ${seconds.toFixed(1)} s. ${last ? 'Les 12 circuits sont résolus.' : 'Le prochain circuit t’attend.'}`;
+    $('ovBtn').textContent = last ? 'Rejouer le niveau 1' : 'Niveau suivant';
+    $('overlay').hidden = false;
+    audio.win();
+    updateUI();
+  }
+
+  function startPath(cell) {
+    if (state.won || cell < 0) return;
+    const pair = endpointPair(cell);
+    if (!pair) {
+      audio.error();
+      showToast('Commence sur une borne lumineuse.');
+      return;
+    }
+    if (state.drawn.has(pair.id)) {
+      state.drawn.delete(pair.id);
+      updateUI();
+    }
+    state.active = { pair, path: [cell] };
+    state.dragging = true;
+    state.hintPair = -1;
+    state.hintUntil = 0;
+    state.moves++;
+    state.hover = cell;
+    audio.click();
+  }
+
+  function stepTo(cell) {
+    const active = state.active;
+    if (!active || !state.dragging) return false;
+    const { pair, path } = active;
+    const last = path[path.length - 1];
+
+    if (cell === last) return true;
+    const seen = path.indexOf(cell);
+    if (seen >= 0) {
+      path.length = seen + 1;
+      return true;
+    }
+    if (isWall(cell)) {
+      audio.error();
+      return false;
+    }
+    const ep = endpointPair(cell);
+    if (ep && ep.id !== pair.id) {
+      audio.error();
+      return false;
+    }
+    if (ownerOf(cell) !== null) {
+      audio.error();
+      return false;
+    }
+
+    path.push(cell);
+    state.moves++;
+
+    if (ep && ep.id === pair.id && cell === otherEnd(pair, path[0])) {
+      state.drawn.set(pair.id, path.slice());
+      state.active = null;
+      state.dragging = false;
+      burst(cell, pair.color, 18);
+      burst(path[0], pair.color, 10);
+      audio.connect();
+      updateUI();
+      if (state.drawn.size === state.game.pairs.length) setTimeout(finish, 480);
+      return true;
+    }
+    return true;
+  }
+
+  function lineCells(a, b) {
+    const size = state.game.size;
+    let x0 = a % size, y0 = (a / size) | 0;
+    const x1 = b % size, y1 = (b / size) | 0;
+    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    const out = [];
+    for (let guard = 0; guard < 8; guard++) {
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+      out.push(y0 * size + x0);
+    }
+    return out;
+  }
+
+  function advanceTo(cell) {
+    if (!state.active || !state.dragging || cell < 0) return;
+    const last = state.active.path[state.active.path.length - 1];
+    if (adjacent(last, cell)) {
+      stepTo(cell);
+      return;
+    }
+    for (const step of lineCells(last, cell)) {
+      if (!state.active) break;
+      if (!stepTo(step)) break;
+    }
+  }
+
+  function cellAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width * W;
+    const y = (clientY - rect.top) / rect.height * H;
+    if (x < PAD || y < PAD) return -1;
+    const s = cellSize();
+    const c = Math.floor((x - PAD) / s);
+    const r = Math.floor((y - PAD) / s);
+    if (c < 0 || c >= state.game.size || r < 0 || r >= state.game.size) return -1;
+    return r * state.game.size + c;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.won) return;
+    const cell = cellAt(e.clientX, e.clientY);
+    if (cell < 0) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    startPath(cell);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const cell = cellAt(e.clientX, e.clientY);
+    state.hover = cell;
+    if (state.dragging) advanceTo(cell);
+  });
+
+  function endDrag() {
+    if (!state.dragging) return;
+    const hadPath = state.active && state.active.path.length > 1;
+    state.dragging = false;
+    state.active = null;
+    if (hadPath) showToast('Relie la borne jumelle pour valider le faisceau.');
+  }
+
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', () => { if (!state.dragging) state.hover = -1; });
+
+  $('reset').addEventListener('click', () => loadLevel(state.levelIndex));
+
+  $('hint').addEventListener('click', () => {
+    if (state.hints <= 0 || state.won) return;
+    const pair = state.game.pairs.find(p => !state.drawn.has(p.id));
+    if (!pair) return;
+    state.hints--;
+    state.hintPair = pair.id;
+    state.hintUntil = performance.now() + 3200;
+    audio.hint();
+    updateUI();
+    showToast('Indice : suis la ligne pointillée, puis reproduis-la depuis une borne.');
+  });
+
+  $('ovBtn').addEventListener('click', () => {
+    if (state.levelIndex >= LEVELS.length - 1) loadLevel(0);
+    else loadLevel(state.levelIndex + 1);
+  });
+
+  $('mute').addEventListener('click', () => {
+    const muted = audio.toggle();
+    $('mute').textContent = muted ? '🔇 Muet' : '🔊 Son';
+    $('mute').setAttribute('aria-pressed', String(muted));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'r' || e.key === 'R') { loadLevel(state.levelIndex); }
+    if (e.key === 'h' || e.key === 'H') { $('hint').click(); }
+    if (e.key === 'Escape') { state.dragging = false; state.active = null; }
+  });
+
+  function rr(x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function pathPoints(cells) {
+    return cells.map(cell => centerOf(cell));
+  }
+
+  function drawPath(cells, color, alpha, active) {
+    if (!cells || cells.length < 2) return;
+    const s = cellSize();
+    const pts = pathPoints(cells);
+    const stroke = () => {
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    };
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    stroke();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = s * 0.7;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = s * (active ? 0.28 : 0.34);
+    ctx.stroke();
+    stroke();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.strokeStyle = 'rgba(255,255,255,.62)';
+    ctx.lineWidth = Math.max(1.5, s * 0.055);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawNode(cell, color, pulseOffset, done) {
+    const { x, y } = centerOf(cell);
+    const s = cellSize();
+    const t = performance.now() / 1000;
+    const pulse = 1 + Math.sin(t * 2.6 + pulseOffset) * 0.05;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = s * 0.85;
+    ctx.fillStyle = '#061020';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2, s * 0.085);
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.24 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = s * 0.35;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * (done ? 0.075 : 0.095), 0, Math.PI * 2);
+    ctx.fill();
+    if (done) {
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.8)';
+      ctx.lineWidth = Math.max(1.5, s * 0.025);
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.13, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawHint() {
+    if (state.hintPair < 0 || performance.now() > state.hintUntil) return;
+    const pair = state.game.pairs.find(p => p.id === state.hintPair);
+    if (!pair || state.drawn.has(pair.id)) return;
+    const s = cellSize();
+    const pts = pathPoints(pair.cells);
+    const left = (state.hintUntil - performance.now()) / 3200;
+    ctx.save();
+    ctx.globalAlpha = 0.28 + Math.max(0, left) * 0.55;
+    ctx.setLineDash([s * 0.22, s * 0.18]);
+    ctx.lineDashOffset = -performance.now() * 0.035;
+    ctx.strokeStyle = pair.color;
+    ctx.shadowColor = pair.color;
+    ctx.shadowBlur = s * 0.6;
+    ctx.lineWidth = s * 0.12;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(now) {
+    if (!state.game) return;
+    const t = now / 1000;
+    const s = cellSize();
+    ctx.clearRect(0, 0, W, H);
+
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.34, 40, W * 0.5, H * 0.5, W * 0.78);
+    bg.addColorStop(0, '#0c1d40');
+    bg.addColorStop(0.55, '#07132c');
+    bg.addColorStop(1, '#040612');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 46; i++) {
+      const x = (i * 137.5 + 31) % W;
+      const y = (i * 89.3 + 17) % H;
+      const a = 0.12 + Math.sin(t * 0.8 + i) * 0.08;
+      ctx.fillStyle = `rgba(125,227,255,${Math.max(0.02, a)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1 + (i % 3) * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(34,211,238,.3)';
+    ctx.shadowBlur = 30;
+    rr(PAD - 16, PAD - 16, BOARD + 32, BOARD + 32, 26);
+    ctx.fillStyle = 'rgba(7,16,38,.74)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(125,227,255,.18)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    for (let r = 0; r < state.game.size; r++) {
+      for (let c = 0; c < state.game.size; c++) {
+        const cell = r * state.game.size + c;
+        const x = PAD + c * s;
+        const y = PAD + r * s;
+        const wall = isWall(cell);
+        rr(x + 2, y + 2, s - 4, s - 4, s * 0.18);
+        ctx.fillStyle = wall ? 'rgba(4,8,20,.8)' : 'rgba(12,30,64,.38)';
+        ctx.fill();
+        ctx.strokeStyle = wall ? 'rgba(148,163,184,.075)' : 'rgba(125,227,255,.075)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        if (wall) {
+          ctx.save();
+          rr(x + 2, y + 2, s - 4, s - 4, s * 0.18);
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(148,163,184,.07)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x + 4, y + s - 4);
+          ctx.lineTo(x + s - 4, y + 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (state.hover === cell) {
+          rr(x + 2, y + 2, s - 4, s - 4, s * 0.18);
+          ctx.strokeStyle = 'rgba(255,255,255,.3)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (const [id, path] of state.drawn) {
+      const pair = state.game.pairs.find(p => p.id === id);
+      if (pair) drawPath(path, pair.color, 0.95, false);
+    }
+
+    if (state.active) drawPath(state.active.path, state.active.pair.color, 0.9, true);
+    drawHint();
+
+    for (const pair of state.game.pairs) {
+      const done = state.drawn.has(pair.id);
+      drawNode(pair.a, pair.color, pair.id * 1.7, done);
+      drawNode(pair.b, pair.color, pair.id * 1.7 + 1.2, done);
+    }
+
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (state.won) {
+      ctx.save();
+      ctx.globalAlpha = 0.12 + Math.sin(t * 2) * 0.04;
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+
+  let lastFrame = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    for (const p of state.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.965;
+      p.vy *= 0.965;
+      p.vy += 48 * dt;
+      p.life -= dt * 1.7;
+    }
+    state.particles = state.particles.filter(p => p.life > 0);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.__lumenDebug = { state, loadLevel };
+  }
+
+  buildLevelButtons();
+  loadLevel(state.levelIndex);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
