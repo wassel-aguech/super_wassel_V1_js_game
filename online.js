@@ -1,6 +1,9 @@
-/* Super Wassel — présence en ligne sur tout le site (Supabase Realtime Presence)
+/* Super Wassel — joueurs connectés sur tout le site
    - Inclus sur l'accueil et sur chaque page de jeu : <script src="online.js" defer></script>
-   - Même canal que super_wassel_V1_js_game/online.js, donc tous les visiteurs sont comptés ensemble.
+   - Méthode "ping" (supabase/online-counter.sql) : un petit appel toutes les ~45 s, aucune connexion
+     permanente. Tient largement 500+ joueurs simultanés, sans la limite de connexions de Realtime.
+   - Si la fonction SQL n'est pas encore installée, retombe automatiquement sur l'ancienne
+     méthode (Supabase Realtime Presence) pour que le compteur ne casse jamais.
    - Sur l'accueil, affiche le total dans #siteOnline (header). */
 (function () {
   'use strict';
@@ -114,8 +117,73 @@
     });
   }
 
-  // Charger Supabase après le rendu initial, ou immédiatement dès la première interaction.
-  // Le compteur reste disponible, mais son code tiers ne concurrence plus le chargement initial.
+  // ---------- Méthode légère : ping HTTP toutes les ~45 s ----------
+  var PING_EVERY = 45000;
+  var pingTimer = 0, lastPing = 0, failures = 0, usingLegacy = false;
+
+  function showCount(online, playing) {
+    online = Math.max(1, online | 0); // le visiteur actuel compte toujours
+    playing = playing | 0;
+    if (!countEl) return;
+    if (countEl.textContent !== String(online)) {
+      countEl.textContent = String(online);
+      if (box) { box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); }
+    }
+    if (lblEl) lblEl.textContent = online > 1 ? 'joueurs connectés' : 'joueur connecté';
+    if (box) {
+      box.classList.remove('off');
+      var label = online + (online > 1 ? ' joueurs connectés' : ' joueur connecté') + ', dont ' + playing + ' en jeu';
+      box.title = label;
+      box.setAttribute('aria-label', label);
+    }
+  }
+
+  function schedulePing(ms) {
+    clearTimeout(pingTimer);
+    if (document.hidden || usingLegacy) return; // onglet caché : on ne compte pas, on ne consomme rien
+    // décalage aléatoire pour éviter que tous les joueurs pingent en même temps
+    pingTimer = setTimeout(ping, ms + Math.random() * 6000);
+  }
+
+  function ping() {
+    if (document.hidden || usingLegacy) return;
+    lastPing = Date.now();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : 0;
+    fetch(URL + '/rest/v1/rpc/sw_ping', {
+      method: 'POST',
+      headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: playerId(), p_playing: isGame }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(to);
+      if (r.status === 404) { throw { missing: true }; } // fonction SQL pas encore installée
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      failures = 0;
+      showCount(d && d.online, d && d.playing);
+      schedulePing(PING_EVERY);
+    }).catch(function (e) {
+      clearTimeout(to);
+      if (e && e.missing) { usingLegacy = true; loadLib(start); return; }
+      failures++;
+      if (failures >= 2 && box) box.classList.add('off');
+      // en cas de souci (limite atteinte, réseau) : on ralentit au lieu d'insister
+      schedulePing(Math.min(300000, PING_EVERY * Math.pow(2, failures)));
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (usingLegacy) return;
+    if (document.hidden) { clearTimeout(pingTimer); return; }
+    if (Date.now() - lastPing > 15000) ping(); else schedulePing(PING_EVERY);
+  });
+
+  function startPing() { ping(); }
+
+  // Charger le compteur après le rendu initial, ou immédiatement dès la première interaction.
+  // Le compteur reste disponible, mais son code ne concurrence plus le chargement initial.
   var presenceStarted = false;
   var idleHandle = 0;
   var fallbackTimer = 0;
@@ -129,7 +197,7 @@
     interactionEvents.forEach(function (eventName) {
       window.removeEventListener(eventName, go, true);
     });
-    loadLib(start);
+    startPing();
   }
 
   function schedulePresence() {
