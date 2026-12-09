@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://superwassel.live/hero.jpg">
 <link rel="canonical" href="https://superwassel.live/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" type="image/webp" imagesrcset="hero-640.webp 640w, hero-960.webp 960w, hero.webp 1672w" imagesizes="(max-width: 700px) 100vw, 55vw">
+<link rel="preload" as="image" type="image/webp" imagesrcset="hero-640.webp 640w, hero-720.webp 720w, hero-960.webp 960w, hero.webp 1672w" imagesizes="(max-width: 700px) 100vw, 55vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -605,7 +605,7 @@ body.page-hidden *::after {
   const href = f => String(f).split('/').map(encodeURIComponent).join('/');
   const coverOf = g => (window.SW_WEBP_COVERS || []).includes(g.slug) ? `covers/${g.slug}.webp` : (g.cover || `covers/${g.slug}.jpg`);
   const coverSrcsetOf = g => (window.SW_WEBP_COVERS || []).includes(g.slug)
-    ? `covers/320/${g.slug}.webp 320w, covers/480/${g.slug}.webp 480w, covers/${g.slug}.webp 800w`
+    ? `covers/160/${g.slug}.webp 160w, covers/320/${g.slug}.webp 320w, covers/480/${g.slug}.webp 480w, covers/${g.slug}.webp 800w`
     : '';
   const bySlug = new Map(G.map(g => [g.slug, g]));
   const fmtOf = g => g.cats.includes('2D') && g.cats.includes('3D') ? '2D · 3D' : g.cats.includes('3D') ? '3D' : '2D';
