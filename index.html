@@ -224,6 +224,8 @@ h2{margin:8px 0 10px;font:800 clamp(25px,3.4vw,42px)/1.14 var(--display);text-wr
 .game:focus-within{outline:2px solid var(--cyan);outline-offset:3px}
 .game-art{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a1030}
 .game-art img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+/* Diffère le rendu des cartes hors écran sans retirer leur contenu du DOM. */
+.grid>.game{content-visibility:auto;contain-intrinsic-size:auto 340px}
 .game:hover .game-art img{transform:scale(1.055)}
 .game-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(5,8,22,.55),transparent 42%)}
 .badge{position:absolute;top:9px;left:9px;z-index:3;font:800 9.5px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:999px;
@@ -423,9 +425,9 @@ body.page-hidden *::after {
     <a class="logo" href="#accueil"><b>W</b><span>SUPER WASSEL</span></a>
     <div class="search" id="search">
       <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres" aria-expanded="false">
+      <input id="q" type="search" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres">
       <kbd>/</kbd>
-      <div class="sres" id="sres" role="listbox" aria-label="Suggestions" hidden></div>
+      <div class="sres" id="sres" role="region" aria-label="Suggestions de recherche" hidden></div>
     </div>
     <div class="live off" id="siteOnline" role="status" aria-live="polite" title="Joueurs en ligne">
       <span class="live-dot" aria-hidden="true"></span><b id="siteOnlineCount">–</b><span class="live-lbl">joueurs connectés</span>
@@ -621,7 +623,7 @@ body.page-hidden *::after {
   function renderSuggestions() {
     const raw = qInput.value.trim();
     const q = norm(raw);
-    if (!q) { sres.hidden = true; sres.innerHTML = ''; qInput.setAttribute('aria-expanded', 'false'); return; }
+    if (!q) { sres.hidden = true; sres.innerHTML = '';  return; }
     const catHits = C.filter(c => norm(c.name + ' ' + c.desc).includes(q)).slice(0, 3);
     const gameHits = G.filter(g => norm(`${g.title} ${g.desc} ${g.cats.join(' ')}`).includes(q)).slice(0, 6);
     let html = '';
@@ -636,7 +638,7 @@ body.page-hidden *::after {
     if (!html) html = `<p class="sres-empty">Aucun résultat pour « ${esc(raw)} ».</p>`;
     sres.innerHTML = html;
     sres.hidden = false;
-    qInput.setAttribute('aria-expanded', 'true');
+    
   }
 
   let searchFrame = 0;
@@ -673,7 +675,7 @@ body.page-hidden *::after {
   document.addEventListener('click', e => {
     if (!e.target.closest('#search')) {
       sres.hidden = true;
-      qInput.setAttribute('aria-expanded', 'false');
+      
     }
   });
   addEventListener('keydown', e => {
