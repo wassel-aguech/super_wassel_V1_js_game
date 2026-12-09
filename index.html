@@ -777,6 +777,8 @@ body.page-hidden *::after {
     requestAnimationFrame(update);
   }
 
+  let rowsRendered = false;
+
   function renderRows() {
     const positions = {};
     $$('.row', rows).forEach(r => { const rail = $('.rail', r); if (rail) positions[r.dataset.row] = rail.scrollLeft; });
@@ -795,6 +797,7 @@ body.page-hidden *::after {
     ].filter(p => p.list.length);
 
     rows.innerHTML = picks.map(rowHTML).join('');
+    rowsRendered = true;
     $$('.fav', rows).forEach(syncFavButton);
     $$('.row', rows).forEach(row => {
       bindRow(row);
@@ -803,7 +806,10 @@ body.page-hidden *::after {
     });
   }
 
-  renderRows();
+  // Les rails secondaires ne bloquent plus le rendu initial : ils sont construits au repos.
+  const scheduleInitialRows = () => { if (!rowsRendered) renderRows(); };
+  if ('requestIdleCallback' in window) requestIdleCallback(scheduleInitialRows, { timeout: 1800 });
+  else setTimeout(scheduleInitialRows, 400);
 
   /* ---------- filtres / tri ---------- */
   const filterBar = $('#filterBar');
