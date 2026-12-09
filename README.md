@@ -1,21 +1,21 @@
 # Super Wassel
 
-Portail de 51 jeux HTML5 gratuits, en 2D et 3D, jouables directement dans le navigateur.
+Portail de 55 jeux HTML5 gratuits, en 2D et 3D, jouables directement dans le navigateur.
 
 ## Le site
 
 - `index.html` : accueil, catalogue, catégories, recherche, filtres, favoris et jeux récents.
 - `games-data.js` : source de vérité du catalogue.
-- `covers/` : 51 covers au format 640 x 400.
-- Les pages HTML à la racine et dans `super_wassel_V1_js_game/` : les 51 jeux.
+- `covers/` : 55 covers au format 640 x 400.
+- Les pages HTML à la racine et dans `super_wassel_V1_js_game/` : les 55 jeux.
 - `super_wassel_V1_js_game/` : jeu Super Wassel.
 
 ## Nouveautés
 
-- `lumen-link.html` : puzzle 2D, relie les paires de lumens sur douze niveaux.
-- `nano-defense-2050.html` : tower defense 2D, douze vagues et trois types de tourelles.
-- `neon-ascent-3d.html` : platformer 3D, grimpe la tour néon et collecte les noyaux.
-- `cyber-hoops-3d.html` : basket 3D arcade, marque un maximum de paniers en 60 secondes.
+- `neon-tower-3d.html` : tower defense 3D, trois tourelles et douze vagues de drones.
+- `wassel-strike-3d.html` : arène 3D, vagues de drones, boss et bonus.
+- `wassel-football-3d.html` : football 3D, dix tirs et gardien animé.
+- `sky-hunter-2050.html` : chasse aux oiseaux 2D, séries et oiseau doré.
 
 ## Lancer en local
 
