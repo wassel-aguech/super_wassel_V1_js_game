@@ -379,6 +379,13 @@ footer a:hover{color:#fff}
 }
 @media(max-width:370px){.logo{font-size:13.5px}.nav-cta{padding:8px 12px}}
 
+/* Pause decorative motion when the tab is backgrounded to avoid wasted work. */
+body.page-hidden *,
+body.page-hidden *::before,
+body.page-hidden *::after {
+  animation-play-state: paused !important;
+}
+
 /* Respect visitors who request less motion; keep the interface fully usable. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -972,6 +979,12 @@ footer a:hover{color:#fff}
     $$('.rv:not(.in)').forEach(el => { if (io) io.observe(el); else el.classList.add('in'); });
   }
   observeReveals();
+
+  /* Pause decorative CSS animations while the page is not visible. */
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('page-hidden', document.hidden);
+  });
+  document.body.classList.toggle('page-hidden', document.hidden);
 
   /* ---------- nav + divers ---------- */
   const nav = $('#nav');
