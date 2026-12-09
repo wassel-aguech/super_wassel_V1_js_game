@@ -61,13 +61,59 @@ jobs:
           temporaryPublicStorage: true
           configPath: ${{ matrix.config }}
 
+      - name: Publish Lighthouse metrics
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const dir = '.lighthouseci';
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir).filter(name => name.endsWith('.json') && name.startsWith('lhr-'))
+            : [];
+          const reports = files.map(name => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')));
+          const lines = [
+            '## Lighthouse metrics — ${{ matrix.device }}',
+            '',
+            '| Run | Performance | Accessibility | Best practices | SEO | LCP | INP/TBT | CLS |',
+            '|---|---:|---:|---:|---:|---:|---:|---:|'
+          ];
+          const pct = value => Number.isFinite(value) ? Math.round(value * 100) : '—';
+          const ms = value => Number.isFinite(value) ? Math.round(value) + ' ms' : '—';
+          for (const [index, report] of reports.entries()) {
+            const c = report.categories || {};
+            const a = report.audits || {};
+            lines.push('| ' + (index + 1) + ' | ' + pct(c.performance?.score) +
+              ' | ' + pct(c.accessibility?.score) + ' | ' + pct(c['best-practices']?.score) +
+              ' | ' + pct(c.seo?.score) + ' | ' + ms(a['largest-contentful-paint']?.numericValue) +
+              ' | ' + ms(a['total-blocking-time']?.numericValue) + ' | ' +
+              (Number.isFinite(a['cumulative-layout-shift']?.numericValue)
+                ? a['cumulative-layout-shift'].numericValue.toFixed(3) : '—') + ' |');
+          }
+          if (!reports.length) lines.push('', 'No Lighthouse JSON report was produced.');
+          const median = reports[Math.floor(reports.length / 2)];
+          if (median) {
+            const issues = Object.values(median.audits || {})
+              .filter(a => a.details?.type === 'opportunity' && a.details?.overallSavingsMs > 100)
+              .sort((a, b) => b.details.overallSavingsMs - a.details.overallSavingsMs)
+              .slice(0, 8);
+            lines.push('', '### Biggest measured opportunities (median run)', '');
+            if (!issues.length) lines.push('No opportunities above 100 ms were reported.');
+            for (const audit of issues) {
+              lines.push('- **' + audit.title + '** — estimated savings: ' +
+                Math.round(audit.details.overallSavingsMs) + ' ms. ' + (audit.description || ''));
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          NODE
+
       - name: Save audit context
         if: always()
         run: |
           {
             echo "## Lighthouse audit"
             echo "- Target: https://superwassel.live/"
+            echo "- Device: ${{ matrix.device }}"
             echo "- Date: $(date -u +'%Y-%m-%d %H:%M UTC')"
-            echo "- Runner: GitHub Actions / Ubuntu"
-            echo "- Reports: see Lighthouse CI artifacts and links above"
+            echo "- Reports: see Lighthouse CI artifacts and public report links in the job log"
           } >> "$GITHUB_STEP_SUMMARY"
