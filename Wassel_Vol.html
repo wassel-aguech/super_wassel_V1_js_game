@@ -184,8 +184,11 @@ addEventListener("pointerup",function(){ptr=null});
 addEventListener("resize",function(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
 
 var clock=new THREE.Clock();
+var frameId=0;
 function loop(){
-  requestAnimationFrame(loop);
+  frameId=0;
+  if(document.hidden)return;
+  frameId=requestAnimationFrame(loop);
   var dt=Math.min(clock.getDelta(),0.05);
   var ix=0,iy=0;
   if(keys.ArrowLeft||keys.KeyA||keys.KeyQ)ix-=1;
@@ -253,7 +256,18 @@ function loop(){
   });
   ren.render(scene,cam);
 }
-loop();
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    if(frameId)cancelAnimationFrame(frameId);
+    frameId=0;
+    Object.keys(keys).forEach(function(k){keys[k]=false});
+    ptr=null;
+  }else{
+    clock.getDelta(); // discard the time spent in the background
+    if(!frameId)frameId=requestAnimationFrame(loop);
+  }
+});
+if(!document.hidden)loop();
 })();
 </script>
 
