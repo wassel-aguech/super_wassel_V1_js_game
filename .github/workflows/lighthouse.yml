@@ -7,10 +7,15 @@ on:
   push:
     branches: [main]
     paths:
-      - "index.html"
-      - "games-data.js"
-      - "online.js"
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.js"
       - "covers/**"
+      - "assets/**"
+      - "images/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "ads.txt"
       - ".github/workflows/lighthouse.yml"
       - ".github/lighthouse/**"
 
