@@ -114,12 +114,35 @@
     });
   }
 
-  // Charger la présence pendant une période calme, après le rendu et les interactions prioritaires.
-  function go() { loadLib(start); }
-  function schedulePresence() {
-    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 });
-    else setTimeout(go, 1200);
+  // Charger Supabase après le rendu initial, ou immédiatement dès la première interaction.
+  // Le compteur reste disponible, mais son code tiers ne concurrence plus le chargement initial.
+  var presenceStarted = false;
+  var idleHandle = 0;
+  var fallbackTimer = 0;
+  var interactionEvents = ['pointerdown', 'keydown', 'touchstart'];
+
+  function go() {
+    if (presenceStarted) return;
+    presenceStarted = true;
+    if (idleHandle && 'cancelIdleCallback' in window) cancelIdleCallback(idleHandle);
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+    interactionEvents.forEach(function (eventName) {
+      window.removeEventListener(eventName, go, true);
+    });
+    loadLib(start);
   }
+
+  function schedulePresence() {
+    interactionEvents.forEach(function (eventName) {
+      window.addEventListener(eventName, go, { once: true, passive: true, capture: true });
+    });
+    if ('requestIdleCallback' in window) {
+      idleHandle = requestIdleCallback(go, { timeout: 10000 });
+    }
+    // Fallback universel : ne pas retarder indéfiniment le compteur sur les navigateurs anciens.
+    fallbackTimer = setTimeout(go, 10000);
+  }
+
   if (document.readyState === 'complete') schedulePresence();
   else window.addEventListener('load', schedulePresence, { once: true });
 })();
