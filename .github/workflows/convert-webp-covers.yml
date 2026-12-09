@@ -59,7 +59,7 @@ jobs:
           for source in sorted(Path("covers").glob("*.webp")):
               with Image.open(source) as original:
                   image = ImageOps.exif_transpose(original).convert("RGB")
-                  for width in (320, 480):
+                  for width in (160, 320, 480):
                       target = Path("covers") / str(width) / source.name
                       if target.exists():
                           continue
@@ -73,7 +73,7 @@ jobs:
           if hero.exists():
               with Image.open(hero) as original:
                   image = ImageOps.exif_transpose(original).convert("RGB")
-                  for width in (640, 960):
+                  for width in (640, 720, 960):
                       target = Path(f"hero-{width}.webp")
                       if target.exists():
                           continue
@@ -88,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add covers/ hero-640.webp hero-960.webp
+          git add covers/ hero-640.webp hero-720.webp hero-960.webp
           if git diff --cached --quiet; then
             echo "All WebP covers already exist."
           else
