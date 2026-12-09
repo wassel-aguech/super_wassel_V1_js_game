@@ -420,10 +420,10 @@ body.page-hidden *::after {
 
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a class="logo" href="#accueil" aria-label="Super Wassel, accueil"><b>W</b><span>SUPER WASSEL</span></a>
+    <a class="logo" href="#accueil"><b>W</b><span>SUPER WASSEL</span></a>
     <div class="search" id="search">
       <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres" aria-expanded="false">
+      <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres" aria-expanded="false">
       <kbd>/</kbd>
       <div class="sres" id="sres" role="listbox" aria-label="Suggestions" hidden></div>
     </div>
@@ -457,7 +457,7 @@ body.page-hidden *::after {
       </div>
     </div>
     <div class="hero-stage">
-      <a class="hero-frame" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel" aria-label="Jouer à Super Wassel">
+      <a class="hero-frame" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel">
         <picture><source srcset="hero.webp" type="image/webp"><img src="hero.jpg" alt="Super Wassel, jeu de plateforme 2D : personnage, pièces, tortue et château" width="1672" height="941" fetchpriority="high"></picture>
         <span class="hero-tag"><i></i> Jouable maintenant</span>
         <span class="hero-cap">
@@ -686,7 +686,7 @@ body.page-hidden *::after {
   /* ---------- catégories ---------- */
   $('#catGrid').innerHTML = C.map(c => {
     const n = G.filter(g => g.cats.includes(c.name)).length;
-    return `<button class="cat" type="button" data-cat="${esc(c.name)}" style="--c1:${c.c1};--c2:${c.c2}" aria-label="${n > 1 ? 'Voir les ' + plural(n) : 'Voir le jeu'} de la catégorie ${esc(c.name)}">
+    return `<button class="cat" type="button" data-cat="${esc(c.name)}" style="--c1:${c.c1};--c2:${c.c2}">
       <span class="cat-ico" aria-hidden="true">${c.icon}</span>
       <span class="cat-txt"><strong>${esc(c.name)}</strong><small>${esc(c.desc)}</small></span>
       <em>${n}<span> ${n > 1 ? 'jeux' : 'jeu'}</span></em>
