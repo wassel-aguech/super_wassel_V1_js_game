@@ -370,6 +370,32 @@ footer a:hover{color:#fff}
   .track{animation:none}
 }
 @media(max-width:370px){.logo{font-size:13.5px}.nav-cta{padding:8px 12px}}
+
+/* Respect visitors who request less motion; keep the interface fully usable. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bg-fx::after,
+  .btn.primary,
+  h1 em,
+  .track,
+  .live-dot::after,
+  .eyebrow i,
+  .hero-tag i,
+  .live.bump b {
+    animation: none !important;
+  }
+  .skip,
+  .nav,
+  .btn,
+  .hero-frame,
+  .cat,
+  .feature-media img,
+  .mini,
+  .rail-btn,
+  .game {
+    transition: none !important;
+  }
+}
 </style>
 </head>
 <body class="no-js">
