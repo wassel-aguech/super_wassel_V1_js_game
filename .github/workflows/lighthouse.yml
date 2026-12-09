@@ -11,6 +11,7 @@ on:
       - "games-data.js"
       - "covers/**"
       - ".github/workflows/lighthouse.yml"
+      - ".github/lighthouse/**"
 
 permissions:
   contents: read
@@ -21,7 +22,15 @@ concurrency:
 
 jobs:
   lighthouse:
-    name: Audit production site
+    name: Audit production site (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: desktop
+            config: ./.github/lighthouse/lighthouserc.json
+          - device: mobile
+            config: ./.github/lighthouse/lighthouserc-mobile.json
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,7 +59,7 @@ jobs:
           runs: 3
           uploadArtifacts: true
           temporaryPublicStorage: true
-          configPath: ./.github/lighthouse/lighthouserc.json
+          configPath: ${{ matrix.config }}
 
       - name: Save audit context
         if: always()
