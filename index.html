@@ -18,7 +18,7 @@
 <link rel="preload" href="hero.webp" as="image" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel=\'stylesheet\'">\n<noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#050816; --bg2:#0a1030; --panel:rgba(255,255,255,.055); --line:rgba(255,255,255,.12);
@@ -455,7 +455,7 @@ body.page-hidden *::after {
         <div class="stat"><b>Zéro</b><span>Installation</span></div>
       </div>
     </div>
-    <div class="hero-stage rv" style="--d:.15s">
+    <div class="hero-stage">
       <a class="hero-frame" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel" aria-label="Jouer à Super Wassel">
         <picture><source srcset="hero.webp" type="image/webp"><img src="hero.jpg" alt="Super Wassel, jeu de plateforme 2D : personnage, pièces, tortue et château" width="1672" height="941" fetchpriority="high"></picture>
         <span class="hero-tag"><i></i> Jouable maintenant</span>
