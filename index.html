@@ -742,13 +742,15 @@ body.page-hidden *::after {
 
   const grid = $('#grid');
   const cardMap = new Map();
+  const initialCards = document.createDocumentFragment();
   G.forEach(g => {
     const el = makeCard(g);
     const b = $('.fav', el);
     if (b) syncFavButton(b);
     cardMap.set(g.slug, el);
-    grid.append(el);
+    initialCards.append(el);
   });
+  grid.append(initialCards);
 
   /* ---------- rails ---------- */
   const rows = $('#rows');
