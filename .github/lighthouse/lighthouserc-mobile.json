@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "settings": {
-        "preset": "mobile",
+        "preset": "perf",
         "throttlingMethod": "simulate",
         "numberOfRuns": 3
       }
