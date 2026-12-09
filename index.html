@@ -816,10 +816,22 @@ body.page-hidden *::after {
     });
   }
 
-  // Les rails secondaires ne bloquent plus le rendu initial : ils sont construits au repos.
+  // Construire les rails uniquement lorsqu'ils approchent de l'écran.
+  // Cela évite de créer des dizaines de cartes et de vignettes hors écran au premier affichage.
   const scheduleInitialRows = () => { if (!rowsRendered) renderRows(); };
-  if ('requestIdleCallback' in window) requestIdleCallback(scheduleInitialRows, { timeout: 1800 });
-  else setTimeout(scheduleInitialRows, 400);
+  if ('IntersectionObserver' in window) {
+    const rowsObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        rowsObserver.disconnect();
+        scheduleInitialRows();
+      }
+    }, { rootMargin: '700px 0px' });
+    rowsObserver.observe(rows);
+  } else if ('requestIdleCallback' in window) {
+    requestIdleCallback(scheduleInitialRows, { timeout: 2500 });
+  } else {
+    setTimeout(scheduleInitialRows, 900);
+  }
 
   /* ---------- filtres / tri ---------- */
   const filterBar = $('#filterBar');
