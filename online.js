@@ -10,6 +10,18 @@
   var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   var CHANNEL = 'super-wassel-presence';
 
+  // Pause CSS animations while this tab is hidden to reduce background CPU/GPU work.
+  // This applies to the homepage and game pages that include the shared online.js file.
+  var pauseStyle = document.createElement('style');
+  pauseStyle.textContent = 'html.sw-page-hidden *,html.sw-page-hidden *::before,html.sw-page-hidden *::after{animation-play-state:paused!important}';
+  document.head.appendChild(pauseStyle);
+
+  function syncPageVisibility() {
+    document.documentElement.classList.toggle('sw-page-hidden', document.hidden);
+  }
+  document.addEventListener('visibilitychange', syncPageVisibility);
+  syncPageVisibility();
+
   var box = document.getElementById('siteOnline');
   var countEl = document.getElementById('siteOnlineCount');
   var lblEl = box ? box.querySelector('.live-lbl') : null;
