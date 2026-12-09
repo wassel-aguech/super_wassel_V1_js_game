@@ -11,7 +11,6 @@
   var stats = document.getElementById('onlineStats');
   var onlineEl = document.getElementById('onlineCount');
   var playingEl = document.getElementById('playingCount');
-  if (!stats || !onlineEl || !playingEl) return;
 
   var playerId;
   try {
@@ -29,9 +28,9 @@
 
   function show(online, active) {
     online = Math.max(1, online | 0); active = active | 0;
-    onlineEl.textContent = String(online);
-    playingEl.textContent = String(active);
-    stats.setAttribute('aria-label', online + ' joueurs connectés, ' + active + ' en jeu');
+    if (onlineEl) onlineEl.textContent = String(online);
+    if (playingEl) playingEl.textContent = String(active);
+    if (stats) stats.setAttribute('aria-label', online + ' joueurs connectés, ' + active + ' en jeu');
   }
 
   function schedule(ms) {
@@ -63,7 +62,7 @@
       clearTimeout(to);
       if (e && e.missing) { legacyMode = true; legacy(); return; }
       failures++;
-      if (failures >= 2) stats.title = 'Compteur indisponible';
+      if (failures >= 2 && stats) stats.title = 'Compteur indisponible';
       schedule(Math.min(300000, PING_EVERY * Math.pow(2, failures)));
     });
   }
@@ -87,7 +86,7 @@
   // ---- ancienne méthode, utilisée seulement si la fonction SQL est absente ----
   function legacy() {
 
-  if (!window.supabase || !window.supabase.createClient) { stats.title = 'Presence indisponible'; return; }
+  if (!window.supabase || !window.supabase.createClient) { if (stats) stats.title = 'Presence indisponible'; return; }
 
   var client = window.supabase.createClient(URL, KEY);
   try {
@@ -123,9 +122,9 @@
       return players[id].playing === true;
     }).length;
 
-    onlineEl.textContent = String(online);
-    playingEl.textContent = String(active);
-    stats.setAttribute('aria-label', online + ' joueurs en ligne, ' + active + ' en jeu');
+    if (onlineEl) onlineEl.textContent = String(online);
+    if (playingEl) playingEl.textContent = String(active);
+    if (stats) stats.setAttribute('aria-label', online + ' joueurs en ligne, ' + active + ' en jeu');
   }
 
   function trackPresence() {
