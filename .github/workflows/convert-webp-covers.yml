@@ -73,12 +73,13 @@ jobs:
           if hero.exists():
               with Image.open(hero) as original:
                   image = ImageOps.exif_transpose(original).convert("RGB")
-                  for width in (640, 720, 960):
+                  # Rebuild hero variants at a slightly smaller file size.
+                  # The 480/560 candidates help lower-density mobile displays;
+                  # 640/720/960 cover larger and high-DPR screens.
+                  for width in (480, 560, 640, 720, 960):
                       target = Path(f"hero-{width}.webp")
-                      if target.exists():
-                          continue
                       height = round(image.height * width / image.width)
-                      image.resize((width, height), resampling).save(target, "WEBP", quality=78, method=6)
+                      image.resize((width, height), resampling).save(target, "WEBP", quality=72, method=6)
                       generated += 1
 
           print(f"Generated {generated} responsive image variants")
