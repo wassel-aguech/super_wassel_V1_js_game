@@ -317,6 +317,9 @@ footer a:hover{color:#fff}
   .feature-copy{padding-top:22px}
 }
 @media(max-width:700px){
+  /* Les animations décoratives les plus coûteuses restent statiques sur mobile. */
+  .bg-fx::after,.track{animation:none!important}
+
   .cats{grid-template-columns:repeat(2,1fr)}
   .cat small{display:none}
   .filters{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
@@ -427,7 +430,7 @@ body.page-hidden *::after {
       <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Rechercher un jeu ou une catégorie" autocomplete="off" aria-label="Rechercher un jeu" aria-controls="sres">
       <kbd>/</kbd>
-      <div class="sres" id="sres" role="region" aria-label="Suggestions de recherche" hidden></div>
+      <div class="sres" id="sres" role="region" aria-label="Suggestions de recherche" aria-live="polite" aria-atomic="true" hidden></div>
     </div>
     <div class="live off" id="siteOnline" role="status" aria-live="polite" title="Joueurs en ligne">
       <span class="live-dot" aria-hidden="true"></span><b id="siteOnlineCount">–</b><span class="live-lbl">joueurs connectés</span>
