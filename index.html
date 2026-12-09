@@ -317,8 +317,8 @@ footer a:hover{color:#fff}
   .feature-copy{padding-top:22px}
 }
 @media(max-width:700px){
-  /* Les animations décoratives les plus coûteuses restent statiques sur mobile. */
-  .bg-fx::after,.track{animation:none!important}
+  /* Garder le fond animé léger, mais faire défiler les catégories aussi sur mobile. */
+  .bg-fx::after{animation:none!important}
 
   .cats{grid-template-columns:repeat(2,1fr)}
   .cat small{display:none}
