@@ -353,6 +353,14 @@ footer a:hover{color:#fff}
   #rows{padding-block:0}
   .games-meta{align-items:flex-start;flex-direction:column;gap:8px}
   .tools{width:100%;justify-content:space-between}
+  .btn{min-height:44px;touch-action:manipulation}
+  .fav{width:40px;height:40px}
+  .rail{scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+  .rail .game{flex-basis:min(78vw,270px)}
+  .bg-fx::after{display:none}
+  .hero-stage::before{filter:blur(22px)}
+  .nav.scrolled{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .game,.cat,.mini,.rail-btn{touch-action:manipulation}
 }
 @media(max-width:400px){
   .cats{grid-template-columns:1fr}
@@ -615,7 +623,7 @@ footer a:hover{color:#fff}
     }
     if (gameHits.length) {
       html += '<p class="sres-label">Jeux</p>';
-      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
+      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy" decoding="async"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
     }
     if (!html) html = `<p class="sres-empty">Aucun résultat pour « ${esc(raw)} ».</p>`;
     sres.innerHTML = html;
@@ -623,10 +631,15 @@ footer a:hover{color:#fff}
     qInput.setAttribute('aria-expanded', 'true');
   }
 
+  let searchFrame = 0;
   qInput.addEventListener('input', () => {
     state.q = qInput.value.trim();
-    applyFilters(false);
-    renderSuggestions();
+    if (searchFrame) cancelAnimationFrame(searchFrame);
+    searchFrame = requestAnimationFrame(() => {
+      searchFrame = 0;
+      applyFilters(false);
+      renderSuggestions();
+    });
   });
   qInput.addEventListener('focus', () => { if (qInput.value.trim()) renderSuggestions(); });
   qInput.addEventListener('keydown', e => {
@@ -819,13 +832,13 @@ footer a:hover{color:#fff}
     G.forEach(g => { cardMap.get(g.slug).hidden = !visible.has(g.slug); });
 
     if (animate && !REDUCE) {
-      list.forEach((g, i) => {
+      const animatedCards = list.slice(0, 24).map((g, i) => {
         const el = cardMap.get(g.slug);
-        el.classList.remove('card-in');
         el.style.setProperty('--k', Math.min(i, 12));
-        void el.offsetWidth;
-        el.classList.add('card-in');
+        el.classList.remove('card-in');
+        return el;
       });
+      requestAnimationFrame(() => animatedCards.forEach(el => el.classList.add('card-in')));
     }
 
     resultCount.innerHTML = `<b>${list.length}</b> ${list.length > 1 ? 'jeux affichés' : 'jeu affiché'}`;
@@ -879,6 +892,35 @@ footer a:hover{color:#fff}
     list.unshift(slug);
     store.set(RECENT_KEY, list.slice(0, 12));
   }
+
+  /* Précharge uniquement le jeu sur lequel le visiteur manifeste une intention.
+     Aucun téléchargement des 51 pages au premier affichage. */
+  const prefetchedGames = new Set();
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const canPrefetch = !(connection && (connection.saveData || /(^|-)2g$/.test(connection.effectiveType || '')));
+  function prefetchGame(link) {
+    if (!canPrefetch || !link || !link.dataset.slug || prefetchedGames.has(link.href) || prefetchedGames.size >= 4) return;
+    if (new URL(link.href, location.href).origin !== location.origin) return;
+    prefetchedGames.add(link.href);
+    const add = () => {
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.as = 'document';
+      hint.href = link.href;
+      document.head.appendChild(hint);
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(add, { timeout: 1200 });
+    else setTimeout(add, 250);
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const link = e.target.closest('a[data-slug]');
+    if (link) prefetchGame(link);
+  }, { passive: true });
+  document.addEventListener('focusin', e => {
+    const link = e.target.closest('a[data-slug]');
+    if (link) prefetchGame(link);
+  });
 
   document.addEventListener('click', e => {
     const fav = e.target.closest('.fav');
