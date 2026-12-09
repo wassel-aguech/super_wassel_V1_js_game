@@ -114,8 +114,12 @@
     });
   }
 
-  // Chargé après la page pour ne jamais ralentir l'affichage ni les jeux
+  // Charger la présence pendant une période calme, après le rendu et les interactions prioritaires.
   function go() { loadLib(start); }
-  if (document.readyState === 'complete') setTimeout(go, 0);
-  else window.addEventListener('load', function () { setTimeout(go, 300); });
+  function schedulePresence() {
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 4000 });
+    else setTimeout(go, 1200);
+  }
+  if (document.readyState === 'complete') schedulePresence();
+  else window.addEventListener('load', schedulePresence, { once: true });
 })();
