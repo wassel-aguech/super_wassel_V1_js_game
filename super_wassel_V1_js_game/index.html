@@ -184,7 +184,6 @@
       width: 100%;
       justify-content: center;
     }
-    .online-stats { order: 5; }
     .stage { max-width: 800px; }
     .pad {
       display: flex;
@@ -231,7 +230,7 @@
     h1 { font-size: 17px; }
     h1 small { font-size: 8px; }
     .tools { gap: 5px; }
-    .tools button, .vol, .online-stats {
+    .tools button, .vol {
       font-size: 10px;
       padding: 4px 7px;
     }
@@ -316,10 +315,6 @@
     <button id="muteBtn" type="button">Son : on</button>
     <label class="vol" title="Volume">🔊 <input id="volRange" type="range" min="0" max="100" value="90" aria-label="Volume"></label>
     <button id="fsBtn" type="button" title="Plein écran">⛶</button>
-	 <div class="online-stats" id="onlineStats" title="Présence en temps réel">
-     <span class="online-dot"></span>
-     En ligne <b id="onlineCount">0</b> · 🎮 <b id="playingCount">0</b>
-   </div>
   </div>
 </header>
 
