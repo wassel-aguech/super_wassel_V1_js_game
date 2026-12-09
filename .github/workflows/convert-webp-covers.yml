@@ -93,5 +93,6 @@ jobs:
             echo "All WebP covers already exist."
           else
             git commit -m "Add optimized WebP versions of all game covers"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
