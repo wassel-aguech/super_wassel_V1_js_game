@@ -15,9 +15,11 @@ window.SW_CATEGORIES = [
   { name: "Arcade",    icon: "🕹️", desc: "Scores et records",              c1: "#facc15", c2: "#ef4444" },
   { name: "Puzzle",    icon: "🧩", desc: "Réfléchis, déduis",              c1: "#8b5cf6", c2: "#22d3ee" },
   { name: "Sport",     icon: "⚽", desc: "Stades et compétition",          c1: "#f97316", c2: "#ef4444" },
+  { name: "Chasse",    icon: "🎯", desc: "Vise juste, enchaîne",           c1: "#f59e0b", c2: "#ef4444" },
   { name: "Survie",    icon: "🧟", desc: "Tiens le plus longtemps",        c1: "#84cc16", c2: "#22c55e" },
   { name: "Guerre",    icon: "🎖️", desc: "Missions et combats",           c1: "#64748b", c2: "#ef4444" },
   { name: "Stratégie", icon: "🏰", desc: "Défends ton territoire",         c1: "#0ea5e9", c2: "#8b5cf6" },
+  { name: "Tower Defense", icon: "🛡️", desc: "Tours, vagues et défense",   c1: "#14b8a6", c2: "#0ea5e9" },
   { name: "Casino",    icon: "🎰", desc: "Jetons virtuels et fun",         c1: "#fbbf24", c2: "#f43f5e" }
 ];
 
@@ -212,7 +214,7 @@ window.SW_GAMES = [
     title: "Gardiens du Val",
     file: "Gardiens du Val – Tower Defense.html",
     desc: "Place tes tours, résiste aux vagues et protège le val.",
-    cats: ["2D", "Stratégie", "Aventure"],
+    cats: ["2D", "Stratégie", "Tower Defense", "Aventure"],
     c1: "#34d399", c2: "#facc15"
   },
   {
@@ -374,18 +376,16 @@ window.SW_GAMES = [
     desc: "Relie les paires de lumens sur une grille néon et résous douze niveaux de puzzle.",
     cats: ["2D", "Puzzle", "Arcade"],
     c1: "#22d3ee", c2: "#a855f7",
-    cover: "covers/lumen-link.jpg",
-    isNew: true
+    cover: "covers/lumen-link.jpg"
   },
   {
     slug: "nano-defense-2050",
     title: "Nano Defense 2050",
     file: "nano-defense-2050.html",
     desc: "Place tes tourelles, améliore-les et défends le cœur nano pendant douze vagues.",
-    cats: ["2D", "Stratégie", "Action"],
+    cats: ["2D", "Stratégie", "Tower Defense", "Action"],
     c1: "#34d399", c2: "#22d3ee",
-    cover: "covers/nano-defense-2050.jpg",
-    isNew: true
+    cover: "covers/nano-defense-2050.jpg"
   },
   {
     slug: "neon-ascent-3d",
@@ -394,8 +394,7 @@ window.SW_GAMES = [
     desc: "Grimpe une tour néon, saute de plateforme en plateforme et collecte les noyaux d'énergie.",
     cats: ["3D", "Arcade", "Aventure"],
     c1: "#22d3ee", c2: "#8b5cf6",
-    cover: "covers/neon-ascent-3d.jpg",
-    isNew: true
+    cover: "covers/neon-ascent-3d.jpg"
   },
   {
     slug: "cyber-hoops-3d",
@@ -404,8 +403,7 @@ window.SW_GAMES = [
     desc: "Marque un maximum de paniers en 60 secondes et enchaîne les séries sur un terrain néon.",
     cats: ["3D", "Sport", "Arcade"],
     c1: "#fb923c", c2: "#fbbf24",
-    cover: "covers/cyber-hoops-3d.jpg",
-    isNew: true
+    cover: "covers/cyber-hoops-3d.jpg"
   },
   {
     slug: "neon-2048",
@@ -414,8 +412,7 @@ window.SW_GAMES = [
     desc: "Fusionne les tuiles lumineuses jusqu'à atteindre 2048.",
     cats: ["2D", "Puzzle"],
     c1: "#8b5cf6", c2: "#22d3ee",
-    cover: "covers/neon-2048.jpg",
-    isNew: true
+    cover: "covers/neon-2048.jpg"
   },
   {
     slug: "snake-neon",
@@ -424,8 +421,7 @@ window.SW_GAMES = [
     desc: "Le serpent classique en néon : mange, grandis, accélère.",
     cats: ["2D", "Arcade"],
     c1: "#22c55e", c2: "#22d3ee",
-    cover: "covers/snake-neon.jpg",
-    isNew: true
+    cover: "covers/snake-neon.jpg"
   },
   {
     slug: "wassel-basket",
@@ -434,8 +430,7 @@ window.SW_GAMES = [
     desc: "Vise, glisse, tire : 60 secondes pour marquer un max de paniers.",
     cats: ["2D", "Sport", "Arcade"],
     c1: "#f97316", c2: "#ef4444",
-    cover: "covers/wassel-basket.jpg",
-    isNew: true
+    cover: "covers/wassel-basket.jpg"
   },
   {
     slug: "turbo-lane",
@@ -444,8 +439,7 @@ window.SW_GAMES = [
     desc: "Autoroute néon : esquive le trafic et pulvérise tout en nitro.",
     cats: ["2D", "Course", "Action"],
     c1: "#ec4899", c2: "#6366f1",
-    cover: "covers/turbo-lane.jpg",
-    isNew: true
+    cover: "covers/turbo-lane.jpg"
   },
   {
     slug: "casse-briques-neon",
@@ -454,10 +448,49 @@ window.SW_GAMES = [
     desc: "Casse-briques néon : 8 niveaux, bonus, multi-balles et laser.",
     cats: ["2D", "Action", "Arcade"],
     c1: "#38bdf8", c2: "#a855f7",
-    cover: "covers/casse-briques-neon.jpg",
+    cover: "covers/casse-briques-neon.jpg"
+  },
+  {
+    slug: "neon-tower-3d",
+    title: "Neon Tower 3D",
+    file: "neon-tower-3d.html",
+    desc: "Tower defense 3D : construis tes tourelles et repousse douze vagues de drones.",
+    cats: ["3D", "Tower Defense", "Stratégie", "Action"],
+    c1: "#22d3ee", c2: "#8b5cf6",
+    cover: "covers/neon-tower-3d.jpg",
+    isNew: true
+  },
+  {
+    slug: "wassel-strike-3d",
+    title: "Wassel Strike 3D",
+    file: "wassel-strike-3d.html",
+    desc: "Arène 3D : esquive, tire et survis aux vagues de drones et aux boss.",
+    cats: ["3D", "Action", "Arcade"],
+    c1: "#ff3d6e", c2: "#8b5cf6",
+    cover: "covers/wassel-strike-3d.jpg",
+    isNew: true
+  },
+  {
+    slug: "wassel-football-3d",
+    title: "Wassel Football 3D",
+    file: "wassel-football-3d.html",
+    desc: "Vise la lucarne, charge ta frappe et trompe le gardien sur dix tirs.",
+    cats: ["3D", "Sport", "Action"],
+    c1: "#34d399", c2: "#22d3ee",
+    cover: "covers/wassel-football-3d.jpg",
+    isNew: true
+  },
+  {
+    slug: "sky-hunter-2050",
+    title: "Sky Hunter 2050",
+    file: "sky-hunter-2050.html",
+    desc: "Chasse aux oiseaux néon : enchaîne les tirs, évite le hibou protégé.",
+    cats: ["2D", "Chasse", "Action", "Arcade"],
+    c1: "#ffd23f", c2: "#ff7a1a",
+    cover: "covers/sky-hunter-2050.jpg",
     isNew: true
   }
 ];
 
 // Couvertures WebP déjà présentes dans le dépôt (les JPG restent disponibles en secours).
-window.SW_WEBP_COVERS = ["aether-isle-2050","arena-shooter-pro","boxe-reelle-3d","bunker-3d-hd","casse-briques-neon","course-neon-3d","cyber-dash","cyber-hoops-3d","cyber-rush-pro","gardiens-du-val","gate-runner-pro","hyper-tunnel-pro","jet-surge","lumen-link","nano-defense-2050","neon-2048","neon-ascent-3d","neon-dodge-pro","neon-drift","neon-survivors","operation-sable","pluie-etoiles","pulse-dash-pro","roo-2050","shadow-blade-2050","shadow-blade-pro","snake-neon","space-defender-3d","space-shooter-pro","stack-tower-pro","star-strike-pro","storm-corsair","stumble-royale-2050","super-wassel","super-wassel-adventure-2050","super-wassel-arcade","super-wassel-penalty-2050","super-wassel-war-arcade-2050","superwassel-casino","superwassel-rush","superwassel-slots","tempete-de-feu","turbo-lane","void-survivors-pro","wassel-basket","wassel-horse-race-2050","wassel-racer-2050","wassel-racing-pro","wassel-tank-war","wassel-vol","wassel-zombie-survival-pro"];
+window.SW_WEBP_COVERS = ["aether-isle-2050","arena-shooter-pro","boxe-reelle-3d","bunker-3d-hd","casse-briques-neon","course-neon-3d","cyber-dash","cyber-hoops-3d","cyber-rush-pro","gardiens-du-val","gate-runner-pro","hyper-tunnel-pro","jet-surge","lumen-link","nano-defense-2050","neon-2048","neon-ascent-3d","neon-dodge-pro","neon-drift","neon-survivors","operation-sable","pluie-etoiles","pulse-dash-pro","roo-2050","shadow-blade-2050","shadow-blade-pro","snake-neon","space-defender-3d","space-shooter-pro","stack-tower-pro","star-strike-pro","storm-corsair","stumble-royale-2050","super-wassel","super-wassel-adventure-2050","super-wassel-arcade","super-wassel-penalty-2050","super-wassel-war-arcade-2050","superwassel-casino","superwassel-rush","superwassel-slots","tempete-de-feu","turbo-lane","void-survivors-pro","wassel-basket","wassel-horse-race-2050","wassel-racer-2050","wassel-racing-pro","wassel-tank-war","wassel-vol","wassel-zombie-survival-pro","neon-tower-3d","wassel-strike-3d","wassel-football-3d","sky-hunter-2050"];
