@@ -37,7 +37,7 @@ window.SW_GAMES = [
   {
     slug: "wassel-racer-2050",
     title: "Wassel Racer 2050",
-    file: "Wassel_Racer_205.html",
+    file: "wassel-racer-2050.html",
     desc: "Course nocturne dans Neo-Kairo, 5 rivaux, drift et nitro.",
     cats: ["3D", "Course"],
     c1: "#0ea5e9", c2: "#6366f1",
@@ -82,7 +82,7 @@ window.SW_GAMES = [
   {
     slug: "stumble-royale-2050",
     title: "Stumble Royale 2050",
-    file: "Stumble Royale 2050.html",
+    file: "stumble-royale-2050.html",
     desc: "Course d'obstacles contre 11 concurrents, qualifie-toi dans les 6 premiers.",
     cats: ["3D", "Course", "Arcade"],
     c1: "#f472b6", c2: "#8b5cf6",
@@ -91,7 +91,7 @@ window.SW_GAMES = [
   {
     slug: "superwassel-rush",
     title: "SuperWassel Rush",
-    file: "SuperWassel Rush.html",
+    file: "superwassel-rush.html",
     desc: "Esquive le trafic, frôle les voitures et ramasse les pièces.",
     cats: ["3D", "Course", "Arcade"],
     c1: "#f59e0b", c2: "#ef4444",
@@ -172,7 +172,7 @@ window.SW_GAMES = [
   {
     slug: "super-wassel-penalty-2050",
     title: "Super Wassel Penalty 2050",
-    file: "Super Wassel Penalty 2050.html",
+    file: "super-wassel-penalty-2050.html",
     desc: "Tirs au but dans un stade futuriste, 5 penaltys contre un gardien intelligent.",
     cats: ["3D", "Sport", "Arcade"],
     c1: "#22c55e", c2: "#0ea5e9"
@@ -196,7 +196,7 @@ window.SW_GAMES = [
   {
     slug: "operation-sable",
     title: "Opération Sable",
-    file: "Opération Sable _ jeu de guerre 2D.html",
+    file: "operation-sable.html",
     desc: "Missions de guerre 2D : tire, recharges et lance des grenades.",
     cats: ["2D", "Action", "Guerre"],
     c1: "#f59e0b", c2: "#ef4444"
@@ -204,7 +204,7 @@ window.SW_GAMES = [
   {
     slug: "wassel-vol",
     title: "Wassel Vol",
-    file: "Wassel_Vol.html",
+    file: "wassel-vol.html",
     desc: "Pilote ton avion, traverse un maximum d'anneaux et évite la mer.",
     cats: ["3D", "Course", "Arcade"],
     c1: "#38bdf8", c2: "#34d399"
@@ -212,7 +212,7 @@ window.SW_GAMES = [
   {
     slug: "gardiens-du-val",
     title: "Gardiens du Val",
-    file: "Gardiens du Val – Tower Defense.html",
+    file: "gardiens-du-val.html",
     desc: "Place tes tours, résiste aux vagues et protège le val.",
     cats: ["2D", "Stratégie", "Tower Defense", "Aventure"],
     c1: "#34d399", c2: "#facc15"
@@ -252,7 +252,7 @@ window.SW_GAMES = [
   {
     slug: "bunker-3d-hd",
     title: "Bunker 3D HD",
-    file: "Bunker 3D HD _ infiltration en vrai 3D.html",
+    file: "bunker-3d-hd.html",
     desc: "Infiltration FPS : avance dans le bunker, vise et tire.",
     cats: ["3D", "Action", "Guerre"],
     c1: "#64748b", c2: "#ef4444"
@@ -268,7 +268,7 @@ window.SW_GAMES = [
   {
     slug: "super-wassel-arcade",
     title: "Super Wassel Arcade",
-    file: "Super Wassel Arcade.html",
+    file: "super-wassel-arcade.html",
     desc: "Snake 2D et Cube Runner 3D dans une compilation arcade.",
     cats: ["2D", "3D", "Arcade"],
     c1: "#facc15", c2: "#8b5cf6"
@@ -308,7 +308,7 @@ window.SW_GAMES = [
   {
     slug: "super-wassel-war-arcade-2050",
     title: "Super Wassel War Arcade 2050",
-    file: "Super Wassel War Arcade 2050.html",
+    file: "super-wassel-war-arcade-2050.html",
     desc: "Arcade de guerre futuriste, repousse les vagues ennemies.",
     cats: ["3D", "Guerre", "Action", "Arcade"],
     c1: "#ef4444", c2: "#64748b"
@@ -324,7 +324,7 @@ window.SW_GAMES = [
   {
     slug: "tempete-de-feu",
     title: "Tempête de Feu",
-    file: "Tempête de Feu _ raid aérien.html",
+    file: "tempete-de-feu.html",
     desc: "Pilote un chasseur, mitraille et bombarde, puis abats le bombardier géant.",
     cats: ["2D", "Action", "Guerre"],
     c1: "#f97316", c2: "#ef4444"
@@ -332,7 +332,7 @@ window.SW_GAMES = [
   {
     slug: "wassel-racing-pro",
     title: "Wassel Racing Pro",
-    file: "Wassel Racing PRO.html",
+    file: "wassel-racing-pro.html",
     desc: "Choisis ta couleur, frôle les voitures et active le nitro.",
     cats: ["3D", "Course", "Arcade"],
     c1: "#22d3ee", c2: "#f43f5e"
@@ -356,7 +356,7 @@ window.SW_GAMES = [
   {
     slug: "super-wassel-adventure-2050",
     title: "Super Wassel Adventure 2050",
-    file: "Supkker Wassel Adventure 2050.html",
+    file: "super-wassel-adventure-2050.html",
     desc: "Aventure 3D : explore, combats et trouve les trésors.",
     cats: ["3D", "Aventure", "Action"],
     c1: "#f59e0b", c2: "#22d3ee"
@@ -364,7 +364,7 @@ window.SW_GAMES = [
   {
     slug: "wassel-horse-race-2050",
     title: "Wassel Horse Race 2050",
-    file: "Wassel Horse Race 2050.html",
+    file: "wassel-horse-race-2050.html",
     desc: "Hippodrome holographique, 5 pur-sang et 4 haies à franchir.",
     cats: ["3D", "Sport", "Course"],
     c1: "#a855f7", c2: "#fbbf24"

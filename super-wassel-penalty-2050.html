@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1922314025213985"
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1922314025213985"
      crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Super Wassel Penalty 2050</title>
-<meta name="description" content="Découvrez Super Wassel Penalty 2050 sur Super Wassel, un jeu gratuit accessible directement dans votre navigateur sur ordinateur et mobile, sans installation.">
+<meta name="description" content="Jouez à Super Wassel Penalty 2050 gratuitement sur Super Wassel. Découvrez ce jeu directement dans votre navigateur, sans installation, sur ordinateur et mobile.">
 <style>
 :root{--c:#18e0ff;--m:#ff3df0;color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:#050818;color:#fff;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;user-select:none;-webkit-user-select:none}
@@ -29,6 +29,19 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </style>
 </head>
 <body>
+<a class="sw-home-link" href="index.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
 <div class="g" id="p1"><div class="sm">BUTS</div><div class="big"><span id="gl">0</span><span style="font-size:20px"> / 5</span></div><div id="dots"></div></div>
 <div class="g" id="p2"><div class="sm">SUPER WASSEL</div><div class="sm">PENALTY 2050</div></div>
 <div id="ret"></div><div id="pw"><i></i><div id="pb"></div></div><div id="msg"></div><div id="hint"></div>
@@ -56,7 +69,7 @@ const spot=new T.Mesh(new T.CircleGeometry(.14,16),wl);spot.rotation.x=-Math.PI/
 /* but */
 const fm=em(0xffffff,1.6),cylM=(a,len,rot,x,y,z)=>{const m=new T.Mesh(new T.CylinderGeometry(a,a,len,10),fm);m.rotation.z=rot;m.position.set(x,y,z);m.castShadow=true;scene.add(m)};
 cylM(.06,2.44,0,-3.66,1.22,-11);cylM(.06,2.44,0,3.66,1.22,-11);cylM(.06,7.38,Math.PI/2,0,2.44,-11);
-[-3.66,3.66].forEach(x=>{cylM(.04,2,Math.PI/2*0,x,2.44,-12);const b=new T.Mesh(new T.CylinderGeometry(.04,.04,2,8),fm);b.rotation.x=Math.PI/2;b.position.set(x,2.44,-12);scene.add(b)});
+[-3.66,3.66].forEach(x=>{const b=new T.Mesh(new T.CylinderGeometry(.04,.04,2,8),fm);b.rotation.x=Math.PI/2;b.position.set(x,2.44,-12);scene.add(b)});
 const nt=cvT(128,128,x=>{x.clearRect(0,0,128,128);x.strokeStyle='#d8f6ff';x.lineWidth=2;for(let i=0;i<=128;i+=16){x.beginPath();x.moveTo(i,0);x.lineTo(i,128);x.moveTo(0,i);x.lineTo(128,i);x.stroke()}});nt.wrapS=nt.wrapT=T.RepeatWrapping;
 const nm=new T.MeshBasicMaterial({map:nt,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false});
 const nb=new T.Mesh(new T.PlaneGeometry(7.32,2.44),nm);nb.position.set(0,1.22,-13);nt.repeat.set(10,4);scene.add(nb);
@@ -68,7 +81,7 @@ const cwm=new T.MeshStandardMaterial({map:cw,emissiveMap:cw,emissive:0xffffff,em
 for(let r=0;r<4;r++){const b=new T.Mesh(new T.BoxGeometry(110,3+r*3,5),cwm);b.position.set(0,(3+r*3)/2,-22-r*5);scene.add(b)}
 [-1,1].forEach(s=>{for(let r=0;r<3;r++){const b=new T.Mesh(new T.BoxGeometry(5,3+r*3,80),cwm);b.position.set(s*(42+r*5),(3+r*3)/2,-15);scene.add(b)}});
 const bt=cvT(1024,64,(x,w,h)=>{x.fillStyle='#050818';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='900 40px sans-serif';x.shadowColor='#ff3df0';x.shadowBlur=14;x.fillText('SUPER WASSEL  ★  PENALTY 2050  ★  SUPER WASSEL  ★  FOOTBALL FUTUR  ★',10,46)});bt.wrapS=bt.wrapT=T.RepeatWrapping;bt.repeat.set(2,1);
-const led=new T.MeshBasicMaterial({map:bt});[[-16,0,0],[-16,-24,.0]].forEach(()=>{});
+const led=new T.MeshBasicMaterial({map:bt});
 const board=new T.Mesh(new T.PlaneGeometry(44,1.4),led);board.position.set(0,.8,-16);scene.add(board);
 [-1,1].forEach(s=>{const b=new T.Mesh(new T.PlaneGeometry(30,1.4),led);b.rotation.y=-s*Math.PI/2;b.position.set(s*30,.8,-2);scene.add(b)});
 const glowT=cvT(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.3,'#fff8');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64)});
@@ -134,5 +147,7 @@ function loop(t){const dt=Math.min((t-last)/1000||0,.05);last=t;tm+=dt;
  R.render(scene,cam);requestAnimationFrame(loop)}
 cam.position.set(0,1.5,3.8);dots();requestAnimationFrame(loop);
 </script>
+
+<script src="online.js" defer></script>
 </body>
 </html>

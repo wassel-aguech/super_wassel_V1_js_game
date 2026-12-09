@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1922314025213985"
+     crossorigin="anonymous"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opération Sable : jeu de guerre 2D</title>
+<meta name="description" content="Jouez à Opération Sable : jeu de guerre 2D gratuitement sur Super Wassel. Découvrez ce jeu directement dans votre navigateur, sans installation, sur ordinateur et mobile.">
+<style>
+:root{--bg:#e9e6da;--fg:#1f2a1c;--mut:#566352;--ac:#3d6a37;--btn:#3d6a37;--btnfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11160f;--fg:#e6ecdf;--mut:#9aa896;--ac:#8fc084;--btn:#8fc084;--btnfg:#10200c}}
+:root[data-theme="dark"]{--bg:#11160f;--fg:#e6ecdf;--mut:#9aa896;--ac:#8fc084;--btn:#8fc084;--btnfg:#10200c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px;min-height:100vh}
+h1{font-size:1.25rem;margin:4px 0 2px;letter-spacing:.02em}
+p.s{margin:0 0 10px;color:var(--mut);font-size:.88rem;text-align:center;max-width:60ch}
+#wrap{position:relative;width:100%;max-width:800px}
+canvas{width:100%;height:auto;display:block;border-radius:10px;background:#2e3d2c;touch-action:none;cursor:crosshair}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(10,16,10,.86);color:#eef3e8;border-radius:10px;padding:20px;gap:10px}
+#ov h2{margin:0;font-size:1.6rem}
+#ov p{margin:0;max-width:46ch;line-height:1.45}
+button{font:inherit;font-weight:700;background:var(--btn);color:var(--btnfg);border:0;border-radius:8px;padding:10px 20px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+#pad{display:none;width:100%;max-width:800px;margin-top:10px;grid-template-columns:repeat(3,64px) 1fr 90px;grid-template-rows:repeat(2,56px);gap:6px;align-items:center}
+@media (pointer:coarse){#pad{display:grid}}
+#pad button{padding:0;height:100%;user-select:none;touch-action:none}
+</style>
+</head>
+<body>
+<a class="sw-home-link" href="index.html" aria-label="Retour à l'accueil Super Wassel" title="Accueil Super Wassel">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  <span class="sw-home-txt">Accueil</span>
+</a>
+<style id="sw-home-style">
+.sw-home-link{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border-radius:0 12px 12px 0;background:rgba(8,13,34,.78);border:1px solid rgba(255,255,255,.2);border-left:0;color:#eaf2ff!important;font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none!important;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:.62;transition:opacity .2s,background .2s,padding .2s}
+.sw-home-link:hover,.sw-home-link:focus-visible{opacity:1;background:rgba(10,16,36,.94);padding-right:10px;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+.sw-home-link svg{display:block;flex:none}
+.sw-home-txt{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+@media(max-width:520px){.sw-home-link{padding:8px 5px;opacity:.55}.sw-home-txt{display:none}}
+@media(prefers-reduced-motion:reduce){.sw-home-link{transition:none}}
+</style>
+
+<h1>Opération Sable</h1>
+<p class="s">Jeu de guerre 2D à missions. Déplacement : ZQSD, WASD ou flèches. Visez à la souris, clic pour tirer, R pour recharger, G ou clic droit pour lancer une grenade. Tirez sur les barils rouges pour les faire exploser.</p>
+<div id="wrap">
+<canvas id="c" width="800" height="500" aria-label="Zone de jeu"></canvas>
+<div id="ov"></div>
+</div>
+<div id="pad">
+<span></span><button data-k="z">▲</button><span></span><span></span><button data-k="r">R</button>
+<button data-k="q">◀</button><button data-k="s">▼</button><button data-k="d">▶</button><span></span><button data-k="g">💣</button>
+</div>
+<script>
+const cv=document.getElementById("c"),ctx=cv.getContext("2d"),ov=document.getElementById("ov");
+const W=800,H=500,keys={},mouse={x:400,y:250,down:false};
+let state="menu",mi=0,P,bul,en,walls,tg,pk,doc,ext,msg="",msgT=0,t=0,score=0;
+let fx=[],gr=[],br=[],shake=0;const gl=document.createElement("canvas");gl.width=W;gl.height=H;const gx=gl.getContext("2d");
+const M=[
+{n:"Mission 1 : Avant-poste",d:"Éliminez les 8 soldats ennemis.",en:8},
+{n:"Mission 2 : Radios",d:"Détruisez les 3 tours radio.",en:6,tg:3},
+{n:"Mission 3 : Extraction",d:"Récupérez le dossier à l’est, puis revenez à la zone d’extraction.",en:6,doc:1}
+];
+const WALLS=[[200,100,30,120],[200,300,30,120],[400,200,120,30],[560,60,30,140],[560,320,30,140],[330,40,60,30],[330,430,60,30]];
+function hitWall(x,y,r){return walls.some(w=>x+r>w[0]&&x-r<w[0]+w[2]&&y+r>w[1]&&y-r<w[1]+w[3])}
+function mv(e,dx,dy,r){
+ if(!hitWall(e.x+dx,e.y,r)&&e.x+dx>r&&e.x+dx<W-r)e.x+=dx;
+ if(!hitWall(e.x,e.y+dy,r)&&e.y+dy>r&&e.y+dy<H-r)e.y+=dy;
+}
+function los(a,b){for(let i=1;i<14;i++){const f=i/14;if(hitWall(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,1))return false}return true}
+function spawn(){
+ for(let k=0;k<40;k++){
+  const x=300+Math.random()*470,y=25+Math.random()*450;
+  if(!hitWall(x,y,14)&&Math.hypot(x-P.x,y-P.y)>220){
+   en.push({x,y,hp:3,cd:40+Math.random()*60,s:Math.random()<.5?-1:1,ph:Math.random()*6,a:0});return;
+  }
+ }
+}
+function shoot(o,f,sp){
+ const a=o.a+(Math.random()-.5)*sp,v=f==="p"?11:5.5;
+ const ca=Math.cos(a),sa=Math.sin(a),mx=o.x+ca*18,my=o.y+sa*18;
+ bul.push({x:o.x+ca*14,y:o.y+sa*14,vx:ca*v,vy:sa*v,f});
+ fx.push({x:mx,y:my,vx:0,vy:0,l:3,m:3,s:f==="p"?30:22,k:"flash"});
+ for(let i=0;i<4;i++)part(mx,my,ca*(2+Math.random()*3)+(Math.random()-.5)*2,sa*(2+Math.random()*3)+(Math.random()-.5)*2,9,7,"fire");
+ if(f==="p"){shake=Math.max(shake,1.6);part(o.x,o.y,-sa*2+(Math.random()-.5),ca*2+(Math.random()-.5),40,2,"cas")}
+}
+function part(x,y,vx,vy,l,s,k){fx.push({x,y,vx,vy,l,m:l,s,k})}
+function boom(x,y,R){
+ shake=Math.max(shake,R/7);
+ fx.push({x,y,vx:0,vy:0,l:18,m:18,s:R,k:"ring"});
+ fx.push({x,y,vx:0,vy:0,l:12,m:12,s:R*1.2,k:"flash"});
+ for(let i=0;i<46;i++){const a=Math.random()*6.283,v=1+Math.random()*5;part(x,y,Math.cos(a)*v,Math.sin(a)*v,30+Math.random()*30,8+Math.random()*14,"fire")}
+ for(let i=0;i<22;i++){const a=Math.random()*6.283,v=.5+Math.random()*2;part(x,y,Math.cos(a)*v,Math.sin(a)*v-.3,70+Math.random()*60,14+Math.random()*16,"smoke")}
+ for(let i=0;i<28;i++){const a=Math.random()*6.283,v=3+Math.random()*8;part(x,y,Math.cos(a)*v,Math.sin(a)*v,25+Math.random()*25,2,"spark")}
+ gx.fillStyle="rgba(0,0,0,.3)";gx.beginPath();gx.arc(x,y,R*.7,0,7);gx.fill();
+ gx.fillStyle="rgba(12,9,6,.6)";gx.beginPath();gx.arc(x,y,R*.42,0,7);gx.fill();
+ for(const e of en){const d=Math.hypot(e.x-x,e.y-y);if(d<R)e.hp-=5*(1-d/R)+1}
+ for(const g of tg){const d=Math.hypot(g.x-x,g.y-y);if(d<R+20)g.hp-=14*(1-d/(R+20))}
+ for(const o of br)if(Math.hypot(o.x-x,o.y-y)<R)o.hp=0;
+ const d=Math.hypot(P.x-x,P.y-y);if(d<R){P.hp-=55*(1-d/R);P.hurt=14}
+}
+function corpse(e){
+ gx.fillStyle="rgba(100,12,12,.55)";gx.beginPath();gx.arc(e.x,e.y,15,0,7);gx.fill();
+ gx.fillStyle="#3b2a24";gx.beginPath();gx.arc(e.x,e.y,10,0,7);gx.fill();
+ for(let i=0;i<14;i++){const a=Math.random()*6.283,v=1+Math.random()*3;part(e.x,e.y,Math.cos(a)*v,Math.sin(a)*v,20,2,"blood")}
+}
+function start(i){
+ mi=i;P={x:60,y:250,hp:100,mag:12,res:60,rl:0,cd:0,a:0,hurt:0,gn:3,gcd:0,thr:0};
+ bul=[];en=[];tg=[];pk=[];walls=WALLS;doc=null;ext=null;gr=[];fx=[];shake=0;gx.clearRect(0,0,W,H);
+ br=[[300,150],[300,360],[480,120],[480,380],[650,250]].map(([x,y])=>({x,y,hp:2}));
+ const m=M[i];
+ for(let k=0;k<m.en;k++)spawn();
+ for(let k=0;k<(m.tg||0);k++)tg.push({x:690+Math.random()*50,y:80+k*170,hp:12});
+ if(m.doc){doc={x:730,y:250,got:false};ext={x:60,y:250}}
+ msg=m.d;msgT=240;state="play";ov.style.display="none";
+}
+function show(title,text,label,fn){
+ ov.style.display="flex";
+ ov.innerHTML="<h2>"+title+"</h2><p>"+text+"</p><button id='go'>"+label+"</button>";
+ document.getElementById("go").onclick=fn;
+}
+function menu(){
+ state="menu";
+ show("Opération Sable","Trois missions, un seul soldat. Vous disposez de 100 points de vie, 12 balles par chargeur et de munitions limitées. Les ennemis laissent parfois des vivres.","Commencer",()=>start(0));
+}
+function end(win){
+ state="over";
+ if(win&&mi<2)show("Mission accomplie","Score : "+score+". Prochaine cible : "+M[mi+1].n+".","Mission suivante",()=>start(mi+1));
+ else if(win)show("Victoire","Toutes les missions sont remplies. Score final : "+score+".","Rejouer",()=>{score=0;start(0)});
+ else show("Soldat à terre","Vous avez perdu la "+M[mi].n.toLowerCase()+". Rechargez et retentez votre chance.","Réessayer",()=>start(mi));
+}
+function update(){
+ if(state!=="play")return;
+ t++;
+ const dx=(keys.d||keys.arrowright?1:0)-(keys.q||keys.a||keys.arrowleft?1:0);
+ const dy=(keys.s||keys.arrowdown?1:0)-(keys.z||keys.w||keys.arrowup?1:0);
+ if(dx||dy){const l=Math.hypot(dx,dy);mv(P,dx/l*2.6,dy/l*2.6,10)}
+ P.a=Math.atan2(mouse.y-P.y,mouse.x-P.x);
+ if(P.cd>0)P.cd--;
+ if(P.hurt>0)P.hurt--;
+ if(P.rl>0){P.rl--;if(P.rl===0){const n=Math.min(12-P.mag,P.res);P.mag+=n;P.res-=n}}
+ if(keys.r&&P.rl===0&&P.mag<12&&P.res>0)P.rl=70;
+ if(mouse.down&&P.cd===0&&P.rl===0){
+  if(P.mag>0){shoot(P,"p",.04);P.mag--;P.cd=9}
+  else if(P.res>0)P.rl=70;
+ }
+ for(const e of en){
+  const d=Math.hypot(P.x-e.x,P.y-e.y);
+  e.a=Math.atan2(P.y-e.y,P.x-e.x);
+  if(d<460&&los(e,P)){
+   if(d>200)mv(e,Math.cos(e.a)*.9,Math.sin(e.a)*.9,10);
+   else mv(e,-Math.sin(e.a)*e.s*.8,Math.cos(e.a)*e.s*.8,10);
+   if(--e.cd<=0){shoot(e,"e",.25);e.cd=60+Math.random()*50}
+  }else{
+   mv(e,Math.cos(e.a)*.5+Math.sin(t/40+e.ph)*.5,Math.sin(e.a)*.5+Math.cos(t/40+e.ph)*.5,10);
+  }
+ }
+ bul=bul.filter(b=>{
+  b.x+=b.vx;b.y+=b.vy;
+  if(b.x<0||b.x>W||b.y<0||b.y>H)return false;
+  if(hitWall(b.x,b.y,2)){for(let i=0;i<5;i++)part(b.x,b.y,-b.vx*.15+(Math.random()-.5)*3,-b.vy*.15+(Math.random()-.5)*3,12,2,"spark");return false}
+  for(const o of br)if(Math.hypot(o.x-b.x,o.y-b.y)<13){o.hp--;for(let i=0;i<5;i++)part(b.x,b.y,(Math.random()-.5)*4,(Math.random()-.5)*4,12,2,"spark");return false}
+  if(b.f==="p"){
+   for(const e of en)if(Math.hypot(e.x-b.x,e.y-b.y)<12){e.hp--;for(let i=0;i<5;i++)part(b.x,b.y,b.vx*.2+(Math.random()-.5)*3,b.vy*.2+(Math.random()-.5)*3,16,2,"blood");gx.fillStyle="rgba(110,15,15,.5)";gx.beginPath();gx.arc(e.x+(Math.random()-.5)*16,e.y+(Math.random()-.5)*16,2+Math.random()*3,0,7);gx.fill();return false}
+   for(const g of tg)if(Math.hypot(g.x-b.x,g.y-b.y)<20){g.hp--;return false}
+  }else if(Math.hypot(P.x-b.x,P.y-b.y)<11){P.hp-=9;P.hurt=8;return false}
+  return true;
+ });
+ for(const e of en)if(e.hp<=0){
+  score+=100;corpse(e);
+  if(Math.random()<.45)pk.push({x:e.x,y:e.y,k:["a","a","h","g"][Math.floor(Math.random()*4)]});
+ }
+ en=en.filter(e=>e.hp>0);
+ const n0=tg.length;tg=tg.filter(g=>g.hp>0);score+=(n0-tg.length)*300;
+ pk=pk.filter(p=>{
+  if(Math.hypot(P.x-p.x,P.y-p.y)<16){
+   if(p.k==="a"){P.res+=12;msg="+12 munitions"}else if(p.k==="g"){P.gn++;msg="+1 grenade"}else{P.hp=Math.min(100,P.hp+25);msg="+25 points de vie"}
+   msgT=90;return false;
+  }return true;
+ });
+ if(doc&&!doc.got&&Math.hypot(P.x-doc.x,P.y-doc.y)<20){
+  doc.got=true;msg="Dossier récupéré ! Retournez à la zone d’extraction.";msgT=220;
+  for(let k=0;k<3;k++)spawn();
+ }
+ if(P.gcd>0)P.gcd--;
+ if((keys.g||P.thr)&&P.gcd<=0&&P.gn>0){P.thr=0;P.gn--;P.gcd=45;gr.push({x:P.x,y:P.y,vx:Math.cos(P.a)*8,vy:Math.sin(P.a)*8,t:70})}
+ gr=gr.filter(g=>{
+  g.x+=g.vx;g.y+=g.vy;g.vx*=.955;g.vy*=.955;
+  if(hitWall(g.x,g.y,4)){g.x-=g.vx;g.y-=g.vy;g.vx*=-.5;g.vy*=-.5}
+  if(--g.t<=0){boom(g.x,g.y,105);return false}
+  return true;
+ });
+ for(const o of br)if(o.hp<=0)boom(o.x,o.y,95);
+ br=br.filter(o=>o.hp>0);
+ for(const o of fx){o.x+=o.vx;o.y+=o.vy;o.l--;if(o.k==="smoke"){o.vx*=.98;o.vy*=.98;o.s+=.25}else if(o.k==="fire"){o.vx*=.94;o.vy*=.94;o.vy-=.05}else if(o.k==="cas"||o.k==="blood"){o.vx*=.9;o.vy*=.9}else if(o.k==="spark")o.vy+=.08}
+ fx=fx.filter(o=>o.l>0);
+ if(shake>0)shake*=.9;
+ if(msgT>0)msgT--;
+ const ok=mi===0?en.length===0:mi===1?tg.length===0:(doc.got&&Math.hypot(P.x-ext.x,P.y-ext.y)<40);
+ if(ok)end(true);else if(P.hp<=0)end(false);
+}
+function line(o,len,col){
+ ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(o.x,o.y);
+ ctx.lineTo(o.x+Math.cos(o.a)*len,o.y+Math.sin(o.a)*len);ctx.stroke();
+}
+function txt(s,x,y,al,sz){
+ ctx.font="bold "+(sz||14)+"px Trebuchet MS,sans-serif";ctx.textAlign=al||"left";
+ ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillText(s,x+1,y+1);ctx.fillStyle="#f2f5ea";ctx.fillText(s,x,y);
+}
+function draw(){ctx.save();if(shake>.3)ctx.translate((Math.random()-.5)*shake*2,(Math.random()-.5)*shake*2);
+ ctx.fillStyle="#2e3d2c";ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="rgba(255,255,255,.04)";ctx.lineWidth=1;
+ for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ if(!P){ctx.restore();return}ctx.drawImage(gl,0,0);
+ if(ext){ctx.strokeStyle="#9be08a";ctx.setLineDash([6,6]);ctx.lineWidth=2;ctx.beginPath();ctx.arc(ext.x,ext.y,40,0,7);ctx.stroke();ctx.setLineDash([])}
+ if(doc&&!doc.got){ctx.fillStyle="#f0cf4a";ctx.fillRect(doc.x-9,doc.y-9,18,18)}
+ for(const w of walls){ctx.fillStyle="#6b5b45";ctx.fillRect(w[0],w[1],w[2],w[3]);ctx.strokeStyle="#3d3426";ctx.lineWidth=2;ctx.strokeRect(w[0],w[1],w[2],w[3])}
+ for(const g of tg){
+  ctx.fillStyle="#2b2b2b";ctx.fillRect(g.x-14,g.y-14,28,28);
+  ctx.strokeStyle="#d94b3a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x,g.y-14);ctx.lineTo(g.x,g.y-30);ctx.stroke();
+  ctx.fillStyle="#d94b3a";ctx.fillRect(g.x-14,g.y+18,28*g.hp/12,4);
+ }
+ for(const o of br){ctx.fillStyle="#a8322a";ctx.beginPath();ctx.arc(o.x,o.y,11,0,7);ctx.fill();ctx.strokeStyle="#5a1410";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#f0cf4a";ctx.fillRect(o.x-6,o.y-2,12,4)}
+ for(const p of pk){
+  if(p.k==="g"){ctx.fillStyle="#4a5a3a";ctx.beginPath();ctx.arc(p.x,p.y,7,0,7);ctx.fill();ctx.fillStyle="#222";ctx.fillRect(p.x-2,p.y-10,4,4)}else if(p.k==="a"){ctx.fillStyle="#e8c547";ctx.fillRect(p.x-7,p.y-5,14,10)}
+  else{ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p.x,p.y,8,0,7);ctx.fill();ctx.fillStyle="#d94b3a";ctx.fillRect(p.x-5,p.y-1.5,10,3);ctx.fillRect(p.x-1.5,p.y-5,3,10)}
+ }
+ for(const b of bul){ctx.strokeStyle=b.f==="p"?"rgba(255,220,100,.85)":"rgba(255,130,60,.85)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x-b.vx*2.2,b.y-b.vy*2.2);ctx.lineTo(b.x,b.y);ctx.stroke()}
+ for(const e of en){
+  line(e,17,"#2b1410");ctx.fillStyle="#b84a3a";ctx.beginPath();ctx.arc(e.x,e.y,11,0,7);ctx.fill();
+  ctx.fillStyle="#f2f5ea";for(let i=0;i<e.hp;i++)ctx.fillRect(e.x-9+i*7,e.y-19,5,3);
+ }
+ line(P,19,"#0f1d2e");ctx.fillStyle="#3f7fd0";ctx.beginPath();ctx.arc(P.x,P.y,11,0,7);ctx.fill();
+ for(const g of gr){ctx.fillStyle="#2a3322";ctx.beginPath();ctx.arc(g.x,g.y,5,0,7);ctx.fill();if(Math.floor(g.t/6)%2){ctx.fillStyle="#ff4a3a";ctx.fillRect(g.x-1.5,g.y-8,3,3)}}
+ for(const o of fx){const f=o.l/o.m;
+  if(o.k==="smoke"){ctx.globalAlpha=f*.45;ctx.fillStyle="#2a2724";ctx.beginPath();ctx.arc(o.x,o.y,o.s,0,7);ctx.fill();ctx.globalAlpha=1}
+  else if(o.k==="cas"){ctx.fillStyle="#d8b448";ctx.fillRect(o.x,o.y,3,2)}
+  else if(o.k==="blood"){ctx.fillStyle="rgba(150,20,20,"+f+")";ctx.fillRect(o.x,o.y,2.5,2.5)}
+ }
+ ctx.globalCompositeOperation="lighter";
+ for(const o of fx){const f=o.l/o.m;
+  if(o.k==="fire"){const r=o.s*f+2,g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,r);g.addColorStop(0,"rgba(255,230,140,"+f+")");g.addColorStop(.5,"rgba(255,110,20,"+f*.7+")");g.addColorStop(1,"rgba(120,20,0,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,r,0,7);ctx.fill()}
+  else if(o.k==="flash"){const r=o.s*(.4+.6*f),g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,r);g.addColorStop(0,"rgba(255,245,200,"+f+")");g.addColorStop(1,"rgba(255,140,40,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,r,0,7);ctx.fill()}
+  else if(o.k==="ring"){ctx.strokeStyle="rgba(255,200,120,"+f*.7+")";ctx.lineWidth=6*f;ctx.beginPath();ctx.arc(o.x,o.y,o.s*(1-f),0,7);ctx.stroke()}
+  else if(o.k==="spark"){ctx.fillStyle="rgba(255,210,90,"+f+")";ctx.fillRect(o.x,o.y,2,2)}
+ }
+ ctx.globalCompositeOperation="source-over";
+ const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.65);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");ctx.fillStyle=vg;ctx.fillRect(-10,-10,W+20,H+20);
+ if(P.hurt>0){ctx.fillStyle="rgba(200,30,30,.25)";ctx.fillRect(-10,-10,W+20,H+20)}
+ ctx.restore();
+ ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(10,10,150,12);
+ ctx.fillStyle=P.hp>30?"#7bd36a":"#e0553f";ctx.fillRect(10,10,150*Math.max(0,P.hp)/100,12);
+ txt(P.rl>0?"Rechargement…":"Munitions "+P.mag+" / "+P.res+"   Grenades "+P.gn,10,42);
+ txt(M[mi].n,W-10,24,"right");
+ const left=mi===0?"Ennemis : "+en.length:mi===1?"Tours : "+tg.length:(doc.got?"Rejoignez l’extraction":"Trouvez le dossier");
+ txt(left,W-10,44,"right");txt("Score "+score,W-10,64,"right");
+ if(msgT>0)txt(msg,W/2,H-20,"center",16);
+ if(state==="play"){ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mouse.x,mouse.y,8,0,7);ctx.moveTo(mouse.x-12,mouse.y);ctx.lineTo(mouse.x+12,mouse.y);ctx.moveTo(mouse.x,mouse.y-12);ctx.lineTo(mouse.x,mouse.y+12);ctx.stroke()}
+}
+function loop(){update();draw();requestAnimationFrame(loop)}
+function pos(e){const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height}
+cv.addEventListener("pointermove",pos);
+cv.addEventListener("pointerdown",e=>{pos(e);if(e.button===2){if(P)P.thr=1}else mouse.down=true});
+addEventListener("pointerup",()=>mouse.down=false);
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith("Arrow"))e.preventDefault()});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll("#pad button").forEach(b=>{
+ const k=b.dataset.k;
+ b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
+});
+menu();loop();
+</script>
+
+<script src="online.js" defer></script>
+</body>
+</html>
