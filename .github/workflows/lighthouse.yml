@@ -1,0 +1,64 @@
+name: Lighthouse performance audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "games-data.js"
+      - "covers/**"
+      - ".github/workflows/lighthouse.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-audit
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Audit production site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for production deployment
+        run: |
+          for attempt in $(seq 1 24); do
+            status=$(curl -L -s -o /dev/null -w "%{http_code}" https://superwassel.live/ || true)
+            if [ "$status" = "200" ]; then
+              echo "Production site responds with HTTP 200"
+              exit 0
+            fi
+            echo "Waiting for production site (HTTP $status), attempt $attempt/24"
+            sleep 10
+          done
+          echo "Production site did not return HTTP 200"
+          exit 1
+
+      - name: Run Lighthouse on mobile and desktop
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://superwassel.live/
+          runs: 3
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+          configPath: ./.github/lighthouse/lighthouserc.json
+
+      - name: Save audit context
+        if: always()
+        run: |
+          {
+            echo "## Lighthouse audit"
+            echo "- Target: https://superwassel.live/"
+            echo "- Date: $(date -u +'%Y-%m-%d %H:%M UTC')"
+            echo "- Runner: GitHub Actions / Ubuntu"
+            echo "- Reports: see Lighthouse CI artifacts and links above"
+          } >> "$GITHUB_STEP_SUMMARY"
