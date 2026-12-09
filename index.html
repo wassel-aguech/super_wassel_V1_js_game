@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://superwassel.live/hero.jpg">
 <link rel="canonical" href="https://superwassel.live/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="hero.webp" as="image" type="image/webp">
+<link rel="preload" as="image" type="image/webp" imagesrcset="hero-640.webp 640w, hero-960.webp 960w, hero.webp 1672w" imagesizes="(max-width: 700px) 100vw, 55vw">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Sora:wght@400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -460,7 +460,7 @@ body.page-hidden *::after {
     </div>
     <div class="hero-stage">
       <a class="hero-frame" href="super_wassel_V1_js_game/index.html" data-slug="super-wassel">
-        <picture><source srcset="hero.webp" type="image/webp"><img src="hero.jpg" alt="Super Wassel, jeu de plateforme 2D : personnage, pièces, tortue et château" width="1672" height="941" fetchpriority="high"></picture>
+        <picture><source type="image/webp" srcset="hero-640.webp 640w, hero-960.webp 960w, hero.webp 1672w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 720px"><img src="hero.jpg" alt="Super Wassel, jeu de plateforme 2D : personnage, pièces, tortue et château" width="1672" height="941" fetchpriority="high"></picture>
         <span class="hero-tag"><i></i> Jouable maintenant</span>
         <span class="hero-cap">
           <span class="hero-cap-ico" aria-hidden="true">W</span>
@@ -489,7 +489,7 @@ body.page-hidden *::after {
     </div>
     <div class="feature-layout">
       <article class="feature-main">
-        <div class="feature-media"><picture><source srcset="hero.webp" type="image/webp"><img src="hero.jpg" alt="Super Wassel en pleine action sur une plateforme" width="1672" height="941" loading="lazy" decoding="async"></picture></div>
+        <div class="feature-media"><picture><source type="image/webp" srcset="hero-640.webp 640w, hero-960.webp 960w, hero.webp 1672w" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 720px"><img src="hero.jpg" alt="Super Wassel en pleine action sur une plateforme" width="1672" height="941" loading="lazy" decoding="async"></picture></div>
         <div class="feature-copy">
           <span class="pill">Le jeu à la une</span>
           <h3>Super Wassel</h3>
@@ -601,6 +601,9 @@ body.page-hidden *::after {
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const href = f => String(f).split('/').map(encodeURIComponent).join('/');
   const coverOf = g => (window.SW_WEBP_COVERS || []).includes(g.slug) ? `covers/${g.slug}.webp` : (g.cover || `covers/${g.slug}.jpg`);
+  const coverSrcsetOf = g => (window.SW_WEBP_COVERS || []).includes(g.slug)
+    ? `covers/320/${g.slug}.webp 320w, covers/480/${g.slug}.webp 480w, covers/${g.slug}.webp 800w`
+    : '';
   const bySlug = new Map(G.map(g => [g.slug, g]));
   const fmtOf = g => g.cats.includes('2D') && g.cats.includes('3D') ? '2D · 3D' : g.cats.includes('3D') ? '3D' : '2D';
   const plural = (n, word = 'jeu') => `${n} ${word}${n > 1 ? 'x' : ''}`;
@@ -633,7 +636,7 @@ body.page-hidden *::after {
     }
     if (gameHits.length) {
       html += '<p class="sres-label">Jeux</p>';
-      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy" decoding="async"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
+      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="54px"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy" decoding="async"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
     }
     if (!html) html = `<p class="sres-empty">Aucun résultat pour « ${esc(raw)} ».</p>`;
     sres.innerHTML = html;
@@ -706,7 +709,7 @@ body.page-hidden *::after {
   function cardHTML(g) {
     return `<article class="game" data-slug="${esc(g.slug)}" style="--c1:${g.c1};--c2:${g.c2}">
       <div class="game-art">
-        <img src="${esc(coverOf(g))}" onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="Aperçu de ${esc(g.title)}" width="800" height="500" loading="lazy" decoding="async">
+        <img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="(max-width: 400px) 100vw, (max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="Aperçu de ${esc(g.title)}" width="800" height="500" loading="lazy" decoding="async">
         <span class="game-shade" aria-hidden="true"></span>
         <span class="badge">${fmtOf(g)}</span>
         ${g.isNew ? '<span class="new-flag">Nouveau</span>' : ''}
@@ -957,7 +960,7 @@ body.page-hidden *::after {
   const side = $('#featureSide');
   const sideGames = ['wassel-racer-2050', 'aether-isle-2050', 'neon-survivors'].map(s => bySlug.get(s)).filter(Boolean);
   side.innerHTML = sideGames.map(g => `<a class="mini" href="${href(g.file)}" data-slug="${esc(g.slug)}">
-    <img src="${esc(coverOf(g))}" onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="104" height="62" loading="lazy" decoding="async">
+    <img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="104px"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="104" height="62" loading="lazy" decoding="async">
     <span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small><strong>${esc(g.title)}</strong></span>
     <span class="mini-go" aria-hidden="true">▶</span>
   </a>`).join('');
