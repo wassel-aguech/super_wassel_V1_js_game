@@ -458,3 +458,6 @@ window.SW_GAMES = [
     isNew: true
   }
 ];
+
+// Couvertures WebP déjà présentes dans le dépôt (les JPG restent disponibles en secours).
+window.SW_WEBP_COVERS = ["aether-isle-2050", "arena-shooter-pro", "boxe-reelle-3d", "bunker-3d-hd", "casse-briques-neon", "course-neon-3d", "cyber-dash", "cyber-hoops-3d", "cyber-rush-pro", "gardiens-du-val", "gate-runner-pro", "hyper-tunnel-pro", "jet-surge", "lumen-link", "nano-defense-2050", "neon-2048", "neon-ascent-3d", "neon-dodge-pro", "neon-drift", "neon-survivors", "operation-sable", "pluie-etoiles", "pulse-dash-pro", "roo-2050", "shadow-blade-2050", "shadow-blade-pro", "snake-neon", "space-defender-3d", "space-shooter-pro"];
