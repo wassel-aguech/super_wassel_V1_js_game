@@ -639,7 +639,7 @@ body.page-hidden *::after {
     }
     if (gameHits.length) {
       html += '<p class="sres-label">Jeux</p>';
-      html += gameHits.map(g => `<a href="${href(g.file)}" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="54px"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy" decoding="async"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
+      html += gameHits.map(g => `<a href="jeux/${esc(g.slug)}/" data-slug="${esc(g.slug)}"><img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="54px"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="54" height="34" loading="lazy" decoding="async"><span>${esc(g.title)}</span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small></a>`).join('');
     }
     if (!html) html = `<p class="sres-empty">Aucun résultat pour « ${esc(raw)} ».</p>`;
     sres.innerHTML = html;
@@ -724,7 +724,7 @@ body.page-hidden *::after {
         <p>${esc(g.desc)}</p>
         <div class="chips">${g.cats.map(c => `<i>${esc(c)}</i>`).join('')}</div>
       </div>
-      <a class="hit" href="${href(g.file)}" data-slug="${esc(g.slug)}" aria-label="Jouer à ${esc(g.title)}"></a>
+      <a class="hit" href="jeux/${esc(g.slug)}/" data-slug="${esc(g.slug)}" aria-label="Découvrir ${esc(g.title)}"></a>
     </article>`;
   }
 
@@ -976,7 +976,7 @@ body.page-hidden *::after {
   /* ---------- à la une : côté ---------- */
   const side = $('#featureSide');
   const sideGames = ['wassel-racer-2050', 'aether-isle-2050', 'neon-survivors'].map(s => bySlug.get(s)).filter(Boolean);
-  side.innerHTML = sideGames.map(g => `<a class="mini" href="${href(g.file)}" data-slug="${esc(g.slug)}">
+  side.innerHTML = sideGames.map(g => `<a class="mini" href="jeux/${esc(g.slug)}/" data-slug="${esc(g.slug)}">
     <img src="${esc(coverOf(g))}" ${coverSrcsetOf(g) ? `srcset="${esc(coverSrcsetOf(g))}" sizes="86px"` : ''} onerror="this.onerror=null;this.src=this.src.replace('.webp','.jpg')" alt="" width="104" height="62" loading="lazy" decoding="async">
     <span><small>${esc(g.cats.slice(0, 2).join(' · '))}</small><strong>${esc(g.title)}</strong></span>
     <span class="mini-go" aria-hidden="true">▶</span>
