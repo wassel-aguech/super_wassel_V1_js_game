@@ -46,6 +46,7 @@ jobs:
           print(f"Converted {len(converted)} covers")
           for source, target, size in converted:
               print(f"{source} -> {target} ({size:,} bytes)")
+          PY
 
       - name: Generate responsive WebP variants
         run: |
@@ -81,7 +82,6 @@ jobs:
                       generated += 1
 
           print(f"Generated {generated} responsive image variants")
-          PY
           PY
 
       - name: Commit generated WebP files
