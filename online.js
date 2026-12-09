@@ -137,10 +137,11 @@
       window.addEventListener(eventName, go, { once: true, passive: true, capture: true });
     });
     if ('requestIdleCallback' in window) {
-      idleHandle = requestIdleCallback(go, { timeout: 10000 });
+      idleHandle = requestIdleCallback(go, { timeout: 20000 });
     }
-    // Fallback universel : ne pas retarder indéfiniment le compteur sur les navigateurs anciens.
-    fallbackTimer = setTimeout(go, 10000);
+    // Laisser la phase de chargement initial se terminer avant le fallback ;
+    // une interaction démarre toujours la présence immédiatement.
+    fallbackTimer = setTimeout(go, 20000);
   }
 
   if (document.readyState === 'complete') schedulePresence();
