@@ -122,11 +122,23 @@ addEventListener('keydown',e=>{
 });
 B.onclick=begin;
 reset();run=false;
-let last=performance.now();
+let last=performance.now(),frameId=0;
 function loop(n){
+  frameId=0;
+  if(document.hidden)return;
   const dt=Math.min(.05,(n-last)/1000);last=n;
-  update(dt);R.render(scene,cam);requestAnimationFrame(loop);
+  update(dt);R.render(scene,cam);
+  frameId=requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    if(frameId)cancelAnimationFrame(frameId);
+    frameId=0;
+  }else{
+    last=performance.now();
+    if(!frameId)frameId=requestAnimationFrame(loop);
+  }
+});
+if(!document.hidden)frameId=requestAnimationFrame(loop);
 })();
 </script></body></html>
