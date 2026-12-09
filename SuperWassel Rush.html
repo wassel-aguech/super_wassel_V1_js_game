@@ -96,7 +96,7 @@ function emit(x,y,z,n,c,sp){for(let k=0;k<n;k++){const i=pi=(pi+1)%NP;pp[i*3]=x;
 let AC,eg,eo;function au(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();eo=AC.createOscillator();eg=AC.createGain();eo.type='sawtooth';eg.gain.value=0;eo.connect(eg);eg.connect(AC.destination);eo.start()}catch(e){AC=null}}
 function bp(f,d,ty,v){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v||.1;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 // état
-let run=false,hp=3,dist=0,bonus=0,coins=0,nit=0,boost=false,spd=14,inv=0,shake=0,ln=1,px=0,sp=0,lt=0,best=ld('swrush'),objs=[];
+let run=false,hp=3,dist=0,bonus=0,coins=0,nit=0,boost=false,spd=14,inv=0,shake=0,ln=1,px=0,sp=0,lt=0,frameId=0,best=ld('swrush'),objs=[];
 const key={n:false},CC=[0xff3355,0xffaa00,0x33dd77,0xaa55ff,0xeeeeee,0x3377ff];
 const sc=()=>Math.floor(dist/10)+coins*20+bonus;
 function pop(t){const p=$('pop');p.textContent=t;p.classList.remove('s');void p.offsetWidth;p.classList.add('s')}
@@ -113,7 +113,7 @@ function hud(){$('sc').textContent=sc();$('cn').textContent='🪙 '+coins;$('kmh
 function start(){au();objs.forEach(o=>S.remove(o));objs=[];hp=3;dist=0;bonus=0;coins=0;nit=20;ln=1;spd=20;inv=0;spT=0;run=true;$('ov').classList.add('h');hud()}
 function over(){run=false;const s=sc();if(s>best){best=s;sv('swrush',best)}$('t').textContent='GAME OVER';$('d').textContent='Score : '+s+' · '+coins+' pièces';$('bst').textContent='Meilleur score : '+best;$('go').textContent='REJOUER';$('ov').classList.remove('h')}
 function hit(o){hp--;inv=1.6;shake=1;spd*=.6;emit(0,.8,0,60,CF,14);emit(0,.8,0,30,CG,10);bp(90,.5,'sawtooth',.25);S.remove(o);objs.splice(objs.indexOf(o),1);hud();if(hp<=0){emit(0,1,0,80,CF,18);over()}}
-function tick(t){requestAnimationFrame(tick);const dt=Math.min((t-lt)/1000||.016,.05);lt=t;
+function tick(t){frameId=0;if(document.hidden)return;const dt=Math.min((t-lt)/1000||.016,.05);lt=t;
  const base=run?Math.min(26+dist*.004,50):14;boost=run&&key.n&&nit>2;if(boost)nit-=32*dt;
  spd+=(base+(boost?18:0)-spd)*Math.min(1,dt*1.8);if(run)dist+=spd*dt;
  rt.offset.y+=spd*dt/5;
@@ -139,7 +139,8 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min((t-lt)/1000||.016
  C.position.set(px*.5+(rnd()-.5)*sk,4.2+(rnd()-.5)*sk,8);C.lookAt(px*.3,1.1,-14);
  dl.position.set(px-14,24,-26);dl.target.position.set(px,0,-5);
  if(eg){eg.gain.value=run?.02:0;eo.frequency.value=55+spd*3.2}
- R.render(S,C)}
+ R.render(S,C);frameId=requestAnimationFrame(tick)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(frameId)cancelAnimationFrame(frameId);frameId=0;key.n=false;if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}else{lt=performance.now();if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});if(!frameId)frameId=requestAnimationFrame(tick)}});
 function rs(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
 function mv(d){if(run)ln=Math.max(0,Math.min(2,ln+d))}
@@ -148,7 +149,7 @@ addEventListener('keyup',e=>{if(e.key==' '||e.key=='Shift'||e.key=='ArrowUp')key
 let sx=0;$('c').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 $('c').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>25)mv(d>0?1:-1)},{passive:true});
 const nb=$('nit');['touchstart','mousedown'].forEach(v=>nb.addEventListener(v,e=>{e.preventDefault();key.n=true}));['touchend','mouseup','mouseleave'].forEach(v=>nb.addEventListener(v,()=>key.n=false));
-$('go').onclick=start;$('bst').textContent=best?'Meilleur score : '+best:'';hud();requestAnimationFrame(tick);
+$('go').onclick=start;$('bst').textContent=best?'Meilleur score : '+best:'';hud();if(!document.hidden)frameId=requestAnimationFrame(tick);
 </script>
 <script src="online.js" defer></script>
 </body></html>
