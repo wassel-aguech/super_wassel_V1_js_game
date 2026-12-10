@@ -62,6 +62,9 @@ jobs:
         with:
           urls: |
             https://superwassel.live/
+            https://superwassel.live/jeux/wassel-racer-2050/
+            https://superwassel.live/jeux/neon-2048/
+            https://superwassel.live/jeux/wassel-zombie-survival-pro/
           runs: 3
           uploadArtifacts: true
           temporaryPublicStorage: true
@@ -81,15 +84,16 @@ jobs:
           const lines = [
             '## Lighthouse metrics — ${{ matrix.device }}',
             '',
-            '| Run | Performance | Accessibility | Best practices | SEO | LCP | INP/TBT | CLS |',
+            '| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |',
             '|---|---:|---:|---:|---:|---:|---:|---:|'
           ];
           const pct = value => Number.isFinite(value) ? Math.round(value * 100) : '—';
           const ms = value => Number.isFinite(value) ? Math.round(value) + ' ms' : '—';
-          for (const [index, report] of reports.entries()) {
+          for (const report of reports) {
             const c = report.categories || {};
             const a = report.audits || {};
-            lines.push('| ' + (index + 1) + ' | ' + pct(c.performance?.score) +
+            const page = new URL(report.finalUrl || 'https://superwassel.live/').pathname || '/';
+            lines.push('| `' + page + '` | ' + pct(c.performance?.score) +
               ' | ' + pct(c.accessibility?.score) + ' | ' + pct(c['best-practices']?.score) +
               ' | ' + pct(c.seo?.score) + ' | ' + ms(a['largest-contentful-paint']?.numericValue) +
               ' | ' + ms(a['total-blocking-time']?.numericValue) + ' | ' +
