@@ -493,7 +493,7 @@ body.page-hidden *::after {
     </div>
     <div class="feature-layout">
       <article class="feature-main">
-        <div class="feature-media"><picture><source type="image/webp" srcset="hero-480.webp 480w, hero-560.webp 560w, hero-640.webp 640w, hero-720.webp 720w, hero-960.webp 960w, hero.webp 1672w" sizes="(max-width: 900px) 90vw, (max-width: 1100px) 57vw, 780px"><img src="hero.jpg" alt="Super Wassel en pleine action sur une plateforme" width="1672" height="941" loading="lazy" decoding="async"></picture></div>
+        <div class="feature-media"><picture><source type="image/webp" srcset="hero-480.webp 480w, hero-560.webp 560w, hero-640.webp 640w, hero-720.webp 720w, hero-960.webp 960w, hero.webp 1672w" sizes="(max-width: 700px) 90vw, (max-width: 1100px) 70vw, 689px"><img src="hero.jpg" alt="Super Wassel en pleine action sur une plateforme" width="1672" height="941" loading="lazy" decoding="async"></picture></div>
         <div class="feature-copy">
           <span class="pill">Le jeu à la une</span>
           <h3>Super Wassel</h3>
@@ -826,7 +826,7 @@ body.page-hidden *::after {
         rowsObserver.disconnect();
         scheduleInitialRows();
       }
-    }, { rootMargin: '700px 0px' });
+    }, { rootMargin: '150px 0px' });
     rowsObserver.observe(rows);
   } else if ('requestIdleCallback' in window) {
     requestIdleCallback(scheduleInitialRows, { timeout: 2500 });
