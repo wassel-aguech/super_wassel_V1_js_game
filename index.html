@@ -419,6 +419,7 @@ body.page-hidden *::after {
 }
 
 /* ---------- roue neon : sélection aléatoire ---------- */
+.wheel-modal[hidden]{display:none!important}
 .wheel-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(2,5,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .wheel-panel{position:relative;width:min(100%,760px);max-height:min(92dvh,900px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid rgba(34,211,238,.35);border-radius:26px;background:radial-gradient(ellipse at 50% 0,rgba(139,92,246,.2),transparent 55%),#090f29;box-shadow:0 25px 90px #000,0 0 45px rgba(34,211,238,.13);text-align:center}
 .wheel-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#111a37;color:#fff;font-size:23px;cursor:pointer}
