@@ -417,6 +417,24 @@ body.page-hidden *::after {
     transition: none !important;
   }
 }
+
+/* ---------- roue neon : sélection aléatoire ---------- */
+.wheel-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(2,5,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.wheel-panel{position:relative;width:min(100%,760px);max-height:min(92dvh,900px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid rgba(34,211,238,.35);border-radius:26px;background:radial-gradient(ellipse at 50% 0,rgba(139,92,246,.2),transparent 55%),#090f29;box-shadow:0 25px 90px #000,0 0 45px rgba(34,211,238,.13);text-align:center}
+.wheel-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#111a37;color:#fff;font-size:23px;cursor:pointer}
+.wheel-heading{margin:2px 44px 5px;font:900 clamp(20px,4vw,30px) var(--display);letter-spacing:.04em}
+.wheel-intro{margin:0 0 14px;color:var(--muted);font-size:13px}
+.wheel-stage{position:relative;width:min(100%,510px);margin:8px auto 18px;aspect-ratio:1;filter:drop-shadow(0 0 22px rgba(34,211,238,.18))}
+.wheel-canvas{display:block;width:100%;height:100%;border-radius:50%}
+.wheel-pointer{position:absolute;z-index:2;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:36px solid #fff;filter:drop-shadow(0 0 7px #22d3ee)}
+.wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border:4px solid #c4f7ff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#22d3ee 30%,#4338ca 75%);box-shadow:0 0 0 5px rgba(5,8,22,.85),0 0 25px #22d3ee;pointer-events:none}
+.wheel-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.wheel-result{margin:16px auto 0;padding:14px;border:1px solid rgba(34,211,238,.3);border-radius:16px;background:rgba(34,211,238,.07);max-width:500px}
+.wheel-result h3{margin:0 0 5px;font:800 20px var(--display)}
+.wheel-result p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.wheel-result .btn{min-width:170px}
+@media(max-width:520px){.wheel-modal{padding:9px}.wheel-panel{padding:18px 12px;border-radius:20px}.wheel-stage{width:min(100%,420px);margin-block:18px}.wheel-pointer{border-left-width:13px;border-right-width:13px;border-top-width:29px}.wheel-result h3{font-size:17px}}
+
 </style>
 </head>
 <body class="no-js">
@@ -552,6 +570,29 @@ body.page-hidden *::after {
     </div>
   </section>
 </main>
+
+<div class="wheel-modal" id="wheelModal" hidden role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+  <div class="wheel-panel">
+    <button class="wheel-close" id="wheelClose" type="button" aria-label="Fermer la roue">×</button>
+    <h2 class="wheel-heading" id="wheelTitle">🎡 Roue des jeux</h2>
+    <p class="wheel-intro">55 jeux • Un seul gagnant • Laisse la roue choisir !</p>
+    <div class="wheel-stage">
+      <span class="wheel-pointer" aria-hidden="true"></span>
+      <canvas class="wheel-canvas" id="wheelCanvas" width="900" height="900" aria-label="Roue de sélection contenant tous les jeux"></canvas>
+      <span class="wheel-hub" aria-hidden="true"></span>
+    </div>
+    <div class="wheel-actions">
+      <button class="btn primary" id="spinWheel" type="button">🎲 Faire tourner</button>
+      <button class="btn ghost" id="wheelCloseAlt" type="button">Fermer</button>
+    </div>
+    <div class="wheel-result" id="wheelResult" hidden aria-live="polite">
+      <h3 id="wheelWinner"></h3>
+      <p id="wheelDescription"></p>
+      <a class="btn primary" id="wheelPlay" href="#">▶ Jouer maintenant</a>
+    </div>
+  </div>
+</div>
+
 
 <!-- <footer>
   <div class="foot-inner">
@@ -916,11 +957,140 @@ body.page-hidden *::after {
     qInput.focus();
   });
 
-  $('#random').addEventListener('click', () => {
+  /* ---------- roue neon : tous les jeux du catalogue ---------- */
+  const wheelModal = $('#wheelModal');
+  const wheelCanvas = $('#wheelCanvas');
+  const wheelCtx = wheelCanvas.getContext('2d');
+  const spinButton = $('#spinWheel');
+  const wheelResult = $('#wheelResult');
+  const wheelWinner = $('#wheelWinner');
+  const wheelDescription = $('#wheelDescription');
+  const wheelPlay = $('#wheelPlay');
+  const wheelSlice = (Math.PI * 2) / Math.max(G.length, 1);
+  let wheelAngle = 0;
+  let wheelFrame = 0;
+  let wheelSpinning = false;
+  let previousFocus = null;
+
+  function drawWheel(angle = wheelAngle) {
+    if (!wheelCtx || !G.length) return;
+    const ctx = wheelCtx;
+    const size = wheelCanvas.width;
+    const center = size / 2;
+    const radius = size / 2 - 22;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(angle);
+    G.forEach((game, index) => {
+      const start = index * wheelSlice - Math.PI / 2;
+      const end = start + wheelSlice;
+      const hue = (index * 137.508) % 360;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = index % 2 ? `hsl(${hue} 72% 25%)` : `hsl(${hue} 78% 34%)`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(190,245,255,.8)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(start + wheelSlice / 2);
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 8;
+      const maxChars = G.length > 45 ? 13 : G.length > 30 ? 17 : 22;
+      const label = game.title.length > maxChars ? game.title.slice(0, maxChars - 1) + '…' : game.title;
+      ctx.font = `700 ${G.length > 45 ? 15 : G.length > 30 ? 18 : 22}px Sora, sans-serif`;
+      ctx.fillText(label, radius - 24, 0, radius * .48);
+      ctx.restore();
+    });
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(center, center, radius + 5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#67e8f9';
+    ctx.lineWidth = 12;
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 24;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function openWheel() {
     if (!G.length) return;
-    const g = G[Math.floor(Math.random() * G.length)];
-    location.href = href(g.file);
+    previousFocus = document.activeElement;
+    wheelModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    wheelResult.hidden = true;
+    spinButton.disabled = false;
+    spinButton.textContent = '🎲 Faire tourner';
+    drawWheel();
+    spinButton.focus();
+  }
+
+  function closeWheel() {
+    if (wheelSpinning) return;
+    wheelModal.hidden = true;
+    document.body.style.overflow = '';
+    if (previousFocus && previousFocus.focus) previousFocus.focus();
+  }
+
+  function spinWheelNow() {
+    if (wheelSpinning || !G.length) return;
+    wheelSpinning = true;
+    spinButton.disabled = true;
+    spinButton.textContent = '✨ La roue tourne…';
+    wheelResult.hidden = true;
+    const winnerIndex = Math.floor(Math.random() * G.length);
+    const current = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const target = (Math.PI * 2 - ((winnerIndex + .5) * wheelSlice)) % (Math.PI * 2);
+    const delta = ((target - current) + Math.PI * 2) % (Math.PI * 2);
+    const startAngle = wheelAngle;
+    const totalRotation = Math.PI * 2 * (REDUCE ? 2 : 5) + delta;
+    const duration = REDUCE ? 900 : 6200;
+    const startedAt = performance.now();
+
+    function animate(now) {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      wheelAngle = startAngle + totalRotation * eased;
+      drawWheel();
+      if (progress < 1) {
+        wheelFrame = requestAnimationFrame(animate);
+        return;
+      }
+      wheelAngle = startAngle + totalRotation;
+      drawWheel();
+      wheelSpinning = false;
+      spinButton.disabled = false;
+      spinButton.textContent = '🔄 Tourner encore';
+      const winner = G[winnerIndex];
+      wheelWinner.textContent = '🎉 ' + winner.title;
+      wheelDescription.textContent = winner.desc || 'Ton prochain jeu t’attend !';
+      wheelPlay.href = href(winner.file);
+      wheelResult.hidden = false;
+      wheelPlay.focus();
+    }
+    wheelFrame = requestAnimationFrame(animate);
+  }
+
+  $('#random').addEventListener('click', openWheel);
+  spinButton.addEventListener('click', spinWheelNow);
+  $('#wheelClose').addEventListener('click', closeWheel);
+  $('#wheelCloseAlt').addEventListener('click', closeWheel);
+  wheelModal.addEventListener('click', event => { if (event.target === wheelModal) closeWheel(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !wheelModal.hidden) closeWheel();
   });
+  wheelPlay.addEventListener('click', () => {
+    const winner = G.find(game => href(game.file) === wheelPlay.getAttribute('href'));
+    if (winner) recordRecent(winner.slug);
+  });
+  drawWheel();
 
   /* ---------- favoris / récents ---------- */
   function recordRecent(slug) {
