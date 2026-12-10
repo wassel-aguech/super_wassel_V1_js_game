@@ -454,6 +454,7 @@ body.page-hidden *::after {
       <div class="cta rv" style="--d:.18s">
         <a class="btn primary" href="#jeux">▶ Découvrir les jeux</a>
         <a class="btn ghost" href="#categories">Explorer les catégories</a>
+        <button class="btn ghost" id="shareSite" type="button">↗ Partager Super Wassel</button>
       </div>
       <div class="stats rv" style="--d:.24s" aria-label="Chiffres clés">
         <div class="stat"><b id="statGames" data-count="0">0</b><span>Jeux jouables</span></div>
@@ -1024,6 +1025,36 @@ body.page-hidden *::after {
   addEventListener('resize', () => {
     $$('.rail').forEach(r => r.dispatchEvent(new Event('scroll')));
   }, { passive: true });
+
+  const shareSiteBtn = $('#shareSite');
+  if (shareSiteBtn) {
+    shareSiteBtn.addEventListener('click', async () => {
+      const shareData = {
+        title: 'Super Wassel – Jeux gratuits en ligne',
+        text: 'Découvre 55 jeux gratuits 2D et 3D sur Super Wassel !',
+        url: location.origin + location.pathname
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareData.url);
+          const previousLabel = shareSiteBtn.textContent;
+          shareSiteBtn.textContent = '✓ Lien copié';
+          setTimeout(() => { shareSiteBtn.textContent = previousLabel; }, 2200);
+          return;
+        }
+        window.prompt('Copie le lien de Super Wassel :', shareData.url);
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        try {
+          window.prompt('Copie le lien de Super Wassel :', shareData.url);
+        } catch (_) {}
+      }
+    });
+  }
 
   applyFilters(false);
 })();
