@@ -48,10 +48,52 @@ aside h2{color:#397b37;font-size:20px;text-shadow:0 1px #e8f2c6}
 @media(max-width:760px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.farm{padding:12px;border-width:6px}.grid{gap:7px}aside{order:2}.top{position:sticky;top:0}.tile{border-radius:12px}.tile .emoji{font-size:clamp(26px,7vw,42px)}}
 @media(max-width:420px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.farm{padding:9px}.stats{gap:6px}.pill{padding:6px 9px;font-size:12px}}
 
+
+/* Living farm world and animated farm characters */
+.farm-world{height:172px;margin:-7px -7px 13px;overflow:hidden;border:3px solid #8d6239;border-radius:17px;background:#a8dded;box-shadow:inset 0 -5px #558e42,0 3px 0 #704727;position:relative}
+.farm-world svg{display:block;width:100%;height:100%}
+.windmill-blades{animation:millTurn 12s linear infinite}
+@keyframes millTurn{to{transform:rotate(360deg)}}
+.tile .emoji{display:inline-block;position:relative;z-index:1;filter:drop-shadow(0 5px 2px #28452d66);animation:spriteIdle 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.tile:nth-child(3n) .emoji{animation-delay:.4s}
+.tile:nth-child(4n) .emoji{animation-delay:.8s}
+@keyframes spriteIdle{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+.tile:has(.emoji):not(.lock){overflow:hidden}
+.tile:has(.emoji):not(.lock):before{content:"";position:absolute;width:58%;height:14%;left:21%;bottom:19%;border-radius:50%;background:#254b2d55;filter:blur(3px)}
+.tile:has(small):not(.lock){isolation:isolate}
+.tile small{z-index:2}
+.tile.ready .emoji{animation:readyBounce .65s ease-in-out infinite alternate}
+@keyframes readyBounce{to{transform:translateY(-8px) scale(1.08) rotate(4deg)}}
+.tile:has(.emoji):not(.lock){background-image:radial-gradient(ellipse at 50% 30%,#ffffff25,transparent 65%),linear-gradient(145deg,#a9dc68 0%,#6fba50 55%,#52913e 100%)}
+.visitor-walker{filter:drop-shadow(0 3px 2px #28452d44)}
+@media(max-width:760px){.farm-world{height:132px;margin:-4px -4px 10px}}
+@media(max-width:420px){.farm-world{height:112px}}
 </style></head><body>
 <header class="top"><div class="brand">🌻 HAPPY FARM</div><div class="stats"><div class="pill">🪙 <b id="coins">120</b></div><div class="pill">⭐ Niveau <b id="level">1</b></div><div class="pill">🌾 Récoltes <b id="xp">0</b> XP</div></div></header>
 <main class="wrap"><a class="back" href="index.html">← Retour à Super Wassel</a><div class="hero"><div><h1>Bienvenue dans ta ferme !</h1><p>Plante, arrose, récolte et fais grandir ton petit paradis.</p></div><div><div>☀️ <b id="weather">Belle journée</b></div><div style="margin-top:8px;font-size:12px;font-weight:800">Progression vers le niveau suivant <span id="xpProgress">0/100 XP</span><div style="height:8px;width:190px;max-width:60vw;background:#e1d6b5;border-radius:9px;overflow:hidden"><div id="xpBar" style="height:100%;width:0%;background:#4d923f"></div></div></div></div></div>
-<div class="layout"><section><div class="farm"><div class="grid" id="farmGrid" aria-label="Parcelles de la ferme"></div></div><section class="visitor-area" aria-label="Visiteurs de la ferme"><h2>🚶 Visiteurs du village</h2><div class="visitor-track" id="visitorTrack"></div></section><div class="notice" id="notice" aria-live="polite">Choisis une graine dans la boutique, puis touche une parcelle libre.</div><div class="bottom"><button class="action" id="saveBtn">💾 Sauvegarder</button><button class="action" id="resetBtn">↻ Recommencer</button></div></section>
+<div class="layout"><section><div class="farm"><div class="farm-world" aria-label="Vue du village agricole">
+<svg viewBox="0 0 960 190" role="img" aria-label="Ferme, moulin, grange, collines et arbres" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="skyFarm" x2="0" y2="1"><stop stop-color="#8bd7f5"/><stop offset="1" stop-color="#d7f2d4"/></linearGradient>
+ <linearGradient id="hillFarm" x2="0" y2="1"><stop stop-color="#9bd66d"/><stop offset="1" stop-color="#579d49"/></linearGradient>
+ <linearGradient id="barnFarm" x2="0" y2="1"><stop stop-color="#e85f48"/><stop offset="1" stop-color="#a83e32"/></linearGradient>
+</defs>
+<rect width="960" height="190" fill="url(#skyFarm)"/>
+<g fill="#fff" opacity=".88"><path d="M80 45c-3-16 20-24 31-12 7-18 35-12 34 7 19-4 27 20 9 25H91C70 65 64 49 80 45Z"/><path d="M720 32c-2-13 17-19 25-9 6-15 29-10 28 6 15-3 21 16 7 20h-53c-17 0-20-12-7-17Z"/></g>
+<path d="M0 119Q120 53 245 112T500 105T760 98T960 111V190H0Z" fill="url(#hillFarm)"/>
+<path d="M0 148Q170 100 310 143T620 133T960 140V190H0Z" fill="#75b957"/>
+<path d="M0 170Q170 140 330 165T650 159T960 165V190H0Z" fill="#5b9e49"/>
+<!-- farmhouse -->
+<g transform="translate(115 68)"><rect x="8" y="40" width="116" height="70" rx="5" fill="#f7dca3" stroke="#8c5734" stroke-width="5"/><path d="M-2 43 66 0l70 43Z" fill="#b94d3b" stroke="#823d30" stroke-width="5"/><rect x="53" y="70" width="29" height="40" rx="3" fill="#805334"/><rect x="20" y="56" width="23" height="22" fill="#9bd9ee" stroke="#fff0c8" stroke-width="4"/><rect x="91" y="56" width="23" height="22" fill="#9bd9ee" stroke="#fff0c8" stroke-width="4"/></g>
+<!-- silo -->
+<g transform="translate(265 70)"><path d="M0 34Q0 0 34 0t34 34v76H0Z" fill="#e7e3d2" stroke="#8a8878" stroke-width="4"/><path d="M-5 35Q34 -8 73 35" fill="#c65b43" stroke="#8b4938" stroke-width="4"/><rect x="13" y="61" width="42" height="8" rx="3" fill="#c0bcad"/></g>
+<!-- windmill -->
+<g transform="translate(785 66)"><rect x="-13" y="45" width="26" height="78" rx="7" fill="#f3e5c5" stroke="#8b613e" stroke-width="4"/><path d="M-19 48 0 0 19 48Z" fill="#c95c42" stroke="#8b4938" stroke-width="4"/><g class="windmill-blades" transform-origin="0px 42px"><path d="M0 42 0 -28 9 -25 7 39Z M0 42 70 42 67 51 3 48Z M0 42 0 112 -9 108 -7 45Z M0 42 -70 42 -67 33 -3 36Z" fill="#fff3d4" stroke="#946b42" stroke-width="3"/></g><circle cy="42" r="8" fill="#9b693b" stroke="#fff1cf" stroke-width="3"/></g>
+<!-- trees -->
+<g><g transform="translate(45 95)"><rect x="-6" y="35" width="12" height="45" fill="#81532e"/><circle cy="23" r="29" fill="#3f8c42"/><circle cx="-15" cy="35" r="19" fill="#62ad4d"/><circle cx="16" cy="36" r="20" fill="#78bd53"/></g><g transform="translate(910 103)"><rect x="-6" y="35" width="12" height="45" fill="#81532e"/><circle cy="23" r="29" fill="#3f8c42"/><circle cx="-15" cy="35" r="19" fill="#62ad4d"/><circle cx="16" cy="36" r="20" fill="#78bd53"/></g></g>
+<path d="M380 177q55-35 105 0t105 0" fill="none" stroke="#e9d38d" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+<g fill="#fff3c1"><circle cx="350" cy="134" r="4"/><circle cx="365" cy="122" r="3"/><circle cx="685" cy="130" r="4"/><circle cx="700" cy="119" r="3"/></g>
+</svg></div><div class="grid" id="farmGrid" aria-label="Parcelles de la ferme"></div></div><section class="visitor-area" aria-label="Visiteurs de la ferme"><h2>🚶 Visiteurs du village</h2><div class="visitor-track" id="visitorTrack"></div></section><div class="notice" id="notice" aria-live="polite">Choisis une graine dans la boutique, puis touche une parcelle libre.</div><div class="bottom"><button class="action" id="saveBtn">💾 Sauvegarder</button><button class="action" id="resetBtn">↻ Recommencer</button></div></section>
 <aside><h2>🧺 Ferme & boutique</h2><div class="tabs"><button class="tab active" data-tab="seeds">🌱 Graines</button><button class="tab" data-tab="animals">🐄 Animaux</button><button class="tab" data-tab="tools">🛠️ Outils</button><button class="tab" data-tab="decor">🏡 Décor</button><button class="tab" data-tab="market">🛒 Marché</button></div><div class="items" id="shop"></div><div class="hint" id="help">🌱 Sélectionne une graine, puis une case verte. Les cultures mûrissent avec le temps.</div><div id="missions" style="margin-top:14px"></div><div class="specials" id="specials"></div></aside></div></main>
 <script>
 (()=>{'use strict';
@@ -84,15 +126,15 @@ function renderMarket(){ensureOrders();const host=$('shop');host.innerHTML='<div
 function fulfilOrder(id){const index=s.orders.findIndex(o=>o.id===id);if(index<0)return;const order=s.orders[index];if((s.inventory[order.key]||0)<order.qty)return say('Tu n’as pas encore assez de produits pour cette commande.');s.inventory[order.key]-=order.qty;s.coins+=order.reward;s.xp+=order.xp;gain();s.orders.splice(index,1,createOrder());say('📦 Commande livrée ! +'+order.reward+' pièces et '+order.xp+' XP.');render();if(activeTab==='market')renderMarket()}
 function growDuration(t){return crops[t.crop].time*1000*(t.watered ? 0.75 : 1)}
 function ready(t){return !!(t.crop&&now()-t.planted>=growDuration(t))}
-function render(){ensureDaily(); $('coins').textContent=s.coins;$('xp').textContent=s.xp;$('level').textContent=s.level;const progress=s.xp%100;$('xpProgress').textContent=progress+'/100 XP';$('xpBar').style.width=progress+'%';renderMissions();renderVisitors();renderSpecials();
+function render(){ensureDaily(); $('coins').textContent=s.coins;$('xp').textContent=s.xp;$('level').textContent=s.level;const progress=s.xp%100;$('xpProgress').textContent=progress+'/100 XP';$('xpBar').style.width=progress+'%';renderMissions();renderVisitors();renderSpecials();const hour=new Date().getHours();$('weather').textContent=hour<6?'Nuit paisible':hour<11?'Matin ensoleillé':hour<17?'Belle journée':hour<20?'Coucher de soleil':'Soirée à la ferme';document.body.dataset.time=hour<6||hour>=20?'night':hour>=17?'evening':'day';
 $('farmGrid').innerHTML='';s.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tile'+(t.lock?' lock':'')+(ready(t)?' ready':'');b.setAttribute('aria-label','Parcelle '+(i+1));
-if(t.lock){b.innerHTML='<span class="emoji">🔒</span><small>Verrouillée</small>'}else if(t.animal){const a=animalData[t.animal];const done=now()>=t.productAt;b.innerHTML='<span class="emoji">'+a.emoji+'</span><small>'+(done?'Produit prêt':Math.ceil((t.productAt-now())/1000)+'s')+'</small>'}
+if(t.lock){b.innerHTML='<span class="emoji">🔒</span><small>Verrouillée</small>'}else if(t.animal){const a=animalData[t.animal];const done=now()>=t.productAt;const fed=!!t.fedAt;b.classList.add('animal-tile');b.innerHTML='<span class="emoji">'+a.emoji+'</span><small>'+(done?'✨ Produit prêt':fed?'❤️ Nourri · '+Math.ceil((t.productAt-now())/1000)+'s':'🍎 Nourrir · '+Math.ceil((t.productAt-now())/1000)+'s')+'</small>'}
 else if(t.structure){const o=structures[t.structure];b.innerHTML='<span class="emoji">'+o.emoji+'</span><small>'+o.name+'</small>'}
 else if(t.crop){const c=crops[t.crop];let left=Math.max(0,Math.ceil((growDuration(t)-(now()-t.planted))/1000));b.innerHTML='<span class="emoji">'+(ready(t)?c.emoji+'✨':t.watered?'🌱':'🌰')+'</span><small>'+(ready(t)?'Récolter':left+'s')+'</small>'}
 else b.innerHTML='<span class="emoji">🟫</span><small>Libre</small>';b.onclick=()=>tileClick(i);$('farmGrid').appendChild(b)})}
 function tileClick(i){const t=s.tiles[i];if(t.lock){if(s.coins<80)return say('Il te faut 80 pièces pour débloquer cette parcelle.');s.coins-=80;t.lock=false;say('Nouvelle parcelle débloquée !');render();return}
 if(t.structure){const o=structures[t.structure];return say(o.name+' : '+o.desc)}
-if(t.animal){const a=animalData[t.animal];if(now()<t.productAt)return say('Ton animal prépare encore son produit.');s.inventory[t.animal]=(s.inventory[t.animal]||0)+1;s.coins+=a.yield+(s.tiles.some(x=>x.structure==='barn')?5:0);s.xp+=5;s.daily.products=(s.daily.products||0)+1;t.productAt=now()+a.time*1000;gain();say(a.product+' récupéré ! +'+a.yield+' pièces.');render();return}
+if(t.animal){const a=animalData[t.animal];if(now()<t.productAt){if(t.fedAt)return say('Ton animal est déjà nourri pour ce cycle. Il prépare son produit ❤️');if(s.coins<5)return say('Il te faut 5 pièces pour acheter de la nourriture.');s.coins-=5;t.fedAt=now();t.productAt=Math.max(now(),t.productAt-Math.round(a.time*1000*.35));say(a.name+' a été nourri ! La production est accélérée de 35 %.');render();return}s.inventory[t.animal]=(s.inventory[t.animal]||0)+1;t.fedAt=0;s.coins+=a.yield+(s.tiles.some(x=>x.structure==='barn')?5:0);s.xp+=5;s.daily.products=(s.daily.products||0)+1;t.productAt=now()+a.time*1000;gain();say(a.product+' récupéré ! +'+a.yield+' pièces.');render();return}
 if(t.crop){if(ready(t)){const c=crops[t.crop];s.inventory[t.crop]=(s.inventory[t.crop]||0)+1;s.coins+=Math.round(c.sell*(s.tiles.some(x=>x.structure==='mill')?1.1:1));s.xp+=c.xp;s.daily.harvested=(s.daily.harvested||0)+1;ensureSeason();s.seasonal.progress++;t.crop=null;t.planted=0;t.watered=false;gain();say('Belle récolte ! +'+Math.round(c.sell*(s.tiles.some(x=>x.structure==='mill')?1.1:1))+' pièces.');render()}else if(!t.watered){t.watered=true;say('Parcelle arrosée 💧 La culture poussera 25 % plus vite !');render()}else say('La culture pousse. Reviens dans quelques instants !');return}
 if(!s.selected)return say('Choisis une graine, un animal ou une décoration dans la boutique.');const selectedCrop=crops[s.selected];if(selectedCrop&&s.level<(selectedCrop.unlock||1))return say('Cette culture se débloque au niveau '+selectedCrop.unlock+'.');const structure=structures[s.selected];if(structure){if(s.coins<structure.cost)return say('Pas assez de pièces pour cet élément.');s.coins-=structure.cost;t.structure=s.selected;say(structure.name+' installé ! '+structure.desc);render();return}const c=crops[s.selected];if(c){if(s.coins<c.seed)return say('Pas assez de pièces pour ces graines.');s.coins-=c.seed;s.daily.planted=(s.daily.planted||0)+1;t.crop=s.selected;t.planted=now();t.watered=false;say(c.name+' plantée !');render()}else{const a=animalData[s.selected];if(a){if(s.coins<a.cost)return say('Pas assez de pièces pour cet animal.');s.coins-=a.cost;t.animal=s.selected;t.productAt=now()+a.time*1000;say(a.name+' installé dans ta ferme !');render()}}}
 function gain(){const previous=s.level||1;const next=1+Math.floor(s.xp/100);if(next>previous){let bonus=0;for(let level=previous+1;level<=next;level++)bonus+=level*50;s.coins+=bonus;s.level=next;shop(activeTab);say('🎉 Niveau '+next+' atteint ! Bonus : +'+bonus+' pièces.')}else s.level=next}
