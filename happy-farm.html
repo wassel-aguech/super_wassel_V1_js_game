@@ -11,7 +11,7 @@
 (()=>{'use strict';
 const crops={wheat:{name:'Blé',emoji:'🌾',seed:8,sell:18,time:18,xp:5},carrot:{name:'Carotte',emoji:'🥕',seed:12,sell:28,time:30,xp:8},corn:{name:'Maïs',emoji:'🌽',seed:20,sell:48,time:48,xp:12},tomato:{name:'Tomate',emoji:'🍅',seed:26,sell:65,time:65,xp:16},strawberry:{name:'Fraise',emoji:'🍓',seed:35,sell:92,time:90,xp:22}};
 const animalData={chicken:{name:'Poule',emoji:'🐔',cost:55,product:'🥚',yield:22,time:50},cow:{name:'Vache',emoji:'🐄',cost:130,product:'🥛',yield:48,time:90},sheep:{name:'Mouton',emoji:'🐑',cost:100,product:'🧶',yield:40,time:75},duck:{name:'Canard',emoji:'🦆',cost:85,product:'🪶',yield:32,time:65},goat:{name:'Chèvre',emoji:'🐐',cost:115,product:'🧀',yield:43,time:82}};
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const initial=()=>({coins:120,xp:0,level:1,selected:'wheat',tiles:Array.from({length:24},()=>({crop:null,planted:0,watered:false,animal:null,productAt:0})),animals:[],expanded:0,daily:{date:today(),planted:0,harvested:0,products:0,claimed:[]}});
 let s;try{s=JSON.parse(localStorage.getItem('sw_happy_farm_v1'))||initial()}catch{s=initial()}
 const $=id=>document.getElementById(id),now=()=>Date.now(),say=t=>$('notice').textContent=t;
