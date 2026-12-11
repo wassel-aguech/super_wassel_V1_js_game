@@ -1,6 +1,33 @@
 # Sources brutes et captures de test
 covers/_raw/
 
+# Variables d'environnement et configurations locales
+.env
+.env.*
+!.env.example
+*.local
+*.secret
+secrets/
+.private/
+
+# Clés privées, certificats et identifiants
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+service-account*.json
+*-credentials*.json
+
+# Sauvegardes locales et exports de bases de données
+*.dump
+*.backup
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+
 # Système
 .DS_Store
 Thumbs.db
@@ -8,3 +35,5 @@ desktop.ini
 
 # Logs et fichiers temporaires
 *.log
+*.tmp
+*.temp
