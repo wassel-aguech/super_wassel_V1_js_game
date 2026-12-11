@@ -25,6 +25,16 @@ window.SW_CATEGORIES = [
 
 window.SW_GAMES = [
   {
+    slug: "happy-farm",
+    title: "Happy Farm — La Ferme Heureuse",
+    file: "happy-farm.html",
+    desc: "Cultive tes champs, récolte des légumes, élève des animaux et développe ta ferme.",
+    cats: ["2D", "Aventure", "Stratégie"],
+    c1: "#75b94a", c2: "#f4c85a",
+    cover: "covers/happy-farm.svg",
+    isNew: true
+  },
+  {
     slug: "super-wassel",
     title: "Super Wassel",
     file: "super_wassel_V1_js_game/index.html",
