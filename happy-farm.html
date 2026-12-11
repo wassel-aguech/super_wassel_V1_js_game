@@ -15,21 +15,24 @@ const initial=()=>({coins:120,xp:0,level:1,selected:'wheat',tiles:Array.from({le
 let s;try{s=JSON.parse(localStorage.getItem('sw_happy_farm_v1'))||initial()}catch{s=initial()}
 const $=id=>document.getElementById(id),now=()=>Date.now(),say=t=>$('notice').textContent=t;
 function save(){localStorage.setItem('sw_happy_farm_v1',JSON.stringify(s));say('Progression sauvegardée sur cet appareil !');render()}
-function ready(t){return t.crop&&now()-t.planted>=crops[t.crop].time*1000}
+function growDuration(t){return crops[t.crop].time*1000*(t.watered?.75:1)}
+function ready(t){return !!(t.crop&&now()-t.planted>=growDuration(t))}
 function render(){ $('coins').textContent=s.coins;$('xp').textContent=s.xp;$('level').textContent=s.level;
 $('farmGrid').innerHTML='';s.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tile'+(t.lock?' lock':'')+(ready(t)?' ready':'');b.setAttribute('aria-label','Parcelle '+(i+1));
 if(t.lock){b.innerHTML='<span class="emoji">🔒</span><small>Verrouillée</small>'}else if(t.animal){const a=animalData[t.animal];const done=now()>=t.productAt;b.innerHTML='<span class="emoji">'+a.emoji+'</span><small>'+(done?'Produit prêt':Math.ceil((t.productAt-now())/1000)+'s')+'</small>'}
-else if(t.crop){const c=crops[t.crop];let left=Math.max(0,Math.ceil((c.time*1000-(now()-t.planted))/1000));b.innerHTML='<span class="emoji">'+(ready(t)?c.emoji+'✨':t.watered?'🌱':'🌰')+'</span><small>'+(ready(t)?'Récolter':left+'s')+'</small>'}
+else if(t.crop){const c=crops[t.crop];let left=Math.max(0,Math.ceil((growDuration(t)-(now()-t.planted))/1000));b.innerHTML='<span class="emoji">'+(ready(t)?c.emoji+'✨':t.watered?'🌱':'🌰')+'</span><small>'+(ready(t)?'Récolter':left+'s')+'</small>'}
 else b.innerHTML='<span class="emoji">🟫</span><small>Libre</small>';b.onclick=()=>tileClick(i);$('farmGrid').appendChild(b)})}
 function tileClick(i){const t=s.tiles[i];if(t.lock){if(s.coins<80)return say('Il te faut 80 pièces pour débloquer cette parcelle.');s.coins-=80;t.lock=false;say('Nouvelle parcelle débloquée !');render();return}
 if(t.animal){const a=animalData[t.animal];if(now()<t.productAt)return say('Ton animal prépare encore son produit.');s.coins+=a.yield;s.xp+=5;t.productAt=now()+a.time*1000;gain();say(a.product+' récupéré ! +'+a.yield+' pièces.');render();return}
-if(t.crop){if(ready(t)){const c=crops[t.crop];s.coins+=c.sell;s.xp+=c.xp;t.crop=null;t.planted=0;t.watered=false;gain();say('Belle récolte ! +'+c.sell+' pièces.');render()}else if(!t.watered){t.watered=true;s.planted=t.planted;say('Parcelle arrosée 💧');render()}else say('La culture pousse. Reviens dans quelques instants !');return}
+if(t.crop){if(ready(t)){const c=crops[t.crop];s.coins+=c.sell;s.xp+=c.xp;t.crop=null;t.planted=0;t.watered=false;gain();say('Belle récolte ! +'+c.sell+' pièces.');render()}else if(!t.watered){t.watered=true;say('Parcelle arrosée 💧 La culture poussera 25 % plus vite !');render()}else say('La culture pousse. Reviens dans quelques instants !');return}
 if(!s.selected)return say('Choisis une graine ou un animal dans la boutique.');const c=crops[s.selected];if(c){if(s.coins<c.seed)return say('Pas assez de pièces pour ces graines.');s.coins-=c.seed;t.crop=s.selected;t.planted=now();t.watered=false;say(c.name+' plantée !');render()}else{const a=animalData[s.selected];if(a){if(s.coins<a.cost)return say('Pas assez de pièces pour cet animal.');s.coins-=a.cost;t.animal=s.selected;t.productAt=now()+a.time*1000;say(a.name+' installé dans ta ferme !');render()}}}
 function gain(){s.level=1+Math.floor(s.xp/100)}
 function shop(tab='seeds'){$('shop').innerHTML='';const data=tab==='seeds'?Object.entries(crops):tab==='animals'?Object.entries(animalData):tab==='tools'?[['expand',{name:'Débloquer une parcelle',emoji:'🧱',seed:80}]]:[['sell',{name:'Vendre les produits récoltés depuis les parcelles',emoji:'🧺'}]];
 data.forEach(([key,v])=>{const b=document.createElement('button');b.className='item';let price=tab==='seeds'?v.seed:tab==='animals'?v.cost:tab==='tools'?80:0;b.innerHTML='<b>'+v.emoji+' '+v.name+'</b><span>'+(price?'🪙 '+price: 'Sélectionner')+'</span>';b.onclick=()=>{if(key==='expand'){const t=s.tiles.find(x=>x.lock);if(!t)return say('Toutes les parcelles sont déjà ouvertes !');if(s.coins<80)return say('Il te faut 80 pièces.');s.coins-=80;t.lock=false;say('Parcelle débloquée !');render();return}if(key==='sell'){say('Récolte les cultures mûres pour gagner des pièces.');return}s.selected=key;say((tab==='seeds'?'Graine':'Animal')+' sélectionné : '+v.name+'. Touche une parcelle libre.');$('help').textContent='Sélection : '+v.name+'. Touche une parcelle libre pour commencer.';document.querySelectorAll('.item').forEach(x=>x.style.outline='');b.style.outline='3px solid #4d923f'};$('shop').appendChild(b)})}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));shop(b.dataset.tab)});
 $('saveBtn').onclick=save;$('resetBtn').onclick=()=>{if(confirm('Effacer toute ta ferme et recommencer ?')){s=initial();localStorage.removeItem('sw_happy_farm_v1');shop();render();say('Nouvelle ferme créée. Bonne récolte !')}};
-s.tiles=s.tiles.map((t,i)=>({...t,lock:t.lock??(i>=18)}));shop();render();setInterval(render,1000);
+s.tiles=s.tiles.map((t,i)=>({...t,lock:t.lock??(i>=18)}));
+// Autosauvegarde discrète pour éviter de perdre une récolte en quittant la page.
+shop();render();setInterval(()=>{try{localStorage.setItem('sw_happy_farm_v1',JSON.stringify(s))}catch{}render()},1000);
 })();
 </script></body></html>
