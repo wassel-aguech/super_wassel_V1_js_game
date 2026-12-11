@@ -276,6 +276,35 @@
       height: 52px;
     }
   }
+  /* ---- Plein écran : toute la page (boutons tactiles inclus), image ajustée sans être rognée ---- */
+  .fs-exit { display: none; }
+  body.is-fs {
+    --chrome: 0px;
+    gap: 0;
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+  }
+  body.is-fs header, body.is-fs footer, body.is-fs .hint, body.is-fs .portrait-tip { display: none; }
+  body.is-fs .stage {
+    width: min(100%, calc(100dvh * 800 / 448));
+    max-width: none;
+    border-width: 0;
+    border-radius: 0;
+    margin: 0 auto;
+  }
+  body.is-fs .fs-exit {
+    display: grid; place-items: center;
+    position: fixed; z-index: 20;
+    top: max(8px, env(safe-area-inset-top, 0px));
+    left: max(8px, env(safe-area-inset-left, 0px));
+    width: 36px; height: 36px; padding: 0;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(8, 14, 36, .6); color: #fff; font-size: 16px; line-height: 1; cursor: pointer;
+  }
+  @media (orientation: portrait) { body.is-fs { padding-top: max(52px, env(safe-area-inset-top, 0px)); } }
   .online-stats {
      display:flex; align-items:center; gap:8px;
      font:500 11px var(--font-mono); color:var(--fg);
@@ -333,6 +362,8 @@
 <div class="hint"><kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> : bouger · <kbd>Espace</kbd> ou <kbd>↑</kbd> : sauter / double saut · <kbd>S</kbd> ou <kbd>↓</kbd> : glissade · <kbd>C</kbd> : dash · <kbd>Shift</kbd> ou <kbd>X</kbd> : courir et tirer · <kbd>E</kbd> : capacité spéciale · <kbd>P</kbd> : pause · <kbd>M</kbd> : son</div>
 <div class="portrait-tip">🔄 Tourne ton téléphone pour une plus grande zone de jeu</div>
 
+<button class="fs-exit" id="fsExit" type="button" aria-label="Quitter le plein écran" title="Quitter le plein écran">✕</button>
+
 <div class="pad" id="pad">
   <div class="grp">
     <button type="button" data-k="left" aria-label="Gauche">◀</button>
@@ -379,14 +410,36 @@
       }).observe(muteBtn, { childList: true, characterData: true, subtree: true });
     }
     var fs = document.getElementById('fsBtn');
-    var stage = document.getElementById('stage');
-    if (fs && stage) fs.addEventListener('click', function () {
+    var fsExit = document.getElementById('fsExit');
+    var soft = false; // plein écran "simulé" quand l'API du navigateur n'existe pas (iPhone) ou refuse
+    function realFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function syncFs() { document.body.classList.toggle('is-fs', realFs() || soft); }
+    function enterFs() {
+      var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) { soft = true; syncFs(); return; }
       try {
-        if (document.fullscreenElement) document.exitFullscreen();
-        else if (stage.requestFullscreen) stage.requestFullscreen();
-        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-      } catch (e) {}
-    });
+        var r = req.call(el, { navigationUI: 'hide' });
+        var lock = function () {
+          try {
+            if (window.matchMedia('(pointer: coarse)').matches && screen.orientation && screen.orientation.lock)
+              screen.orientation.lock('landscape').catch(function () {});
+          } catch (e) {}
+        };
+        if (r && r.then) r.then(lock).catch(function () { soft = true; syncFs(); }); else lock();
+      } catch (e) { soft = true; syncFs(); }
+    }
+    function exitFs() {
+      soft = false;
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (realFs() && ex) { try { var r = ex.call(document); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+      syncFs();
+    }
+    function toggleFs() { if (realFs() || soft) exitFs(); else enterFs(); }
+    if (fs) fs.addEventListener('click', toggleFs);
+    if (fsExit) fsExit.addEventListener('click', exitFs);
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
   } catch (e) {}
 })();
 </script>
