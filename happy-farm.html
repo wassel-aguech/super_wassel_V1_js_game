@@ -15,7 +15,7 @@ const initial=()=>({coins:120,xp:0,level:1,selected:'wheat',tiles:Array.from({le
 let s;try{s=JSON.parse(localStorage.getItem('sw_happy_farm_v1'))||initial()}catch{s=initial()}
 const $=id=>document.getElementById(id),now=()=>Date.now(),say=t=>$('notice').textContent=t;
 function save(){localStorage.setItem('sw_happy_farm_v1',JSON.stringify(s));say('Progression sauvegardée sur cet appareil !');render()}
-function growDuration(t){return crops[t.crop].time*1000*(t.watered?.75:1)}
+function growDuration(t){return crops[t.crop].time*1000*(t.watered ? 0.75 : 1)}
 function ready(t){return !!(t.crop&&now()-t.planted>=growDuration(t))}
 function render(){ $('coins').textContent=s.coins;$('xp').textContent=s.xp;$('level').textContent=s.level;
 $('farmGrid').innerHTML='';s.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tile'+(t.lock?' lock':'')+(ready(t)?' ready':'');b.setAttribute('aria-label','Parcelle '+(i+1));
@@ -33,6 +33,6 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 $('saveBtn').onclick=save;$('resetBtn').onclick=()=>{if(confirm('Effacer toute ta ferme et recommencer ?')){s=initial();localStorage.removeItem('sw_happy_farm_v1');shop();render();say('Nouvelle ferme créée. Bonne récolte !')}};
 s.tiles=s.tiles.map((t,i)=>({...t,lock:t.lock??(i>=18)}));
 // Autosauvegarde discrète pour éviter de perdre une récolte en quittant la page.
-shop();render();setInterval(()=>{try{localStorage.setItem('sw_happy_farm_v1',JSON.stringify(s))}catch{}render()},1000);
+shop();render();setInterval(()=>{try{localStorage.setItem('sw_happy_farm_v1',JSON.stringify(s))}catch{}},15000);setInterval(render,1000);
 })();
 </script></body></html>
